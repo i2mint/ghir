@@ -240,3 +240,17 @@ def test_partial_owner_pattern_does_not_skip_the_owner():
     assert names(["acme/?"]) == ["acme/longname"]
     assert names(["acme/[!l]*"]) == ["acme/longname"]
     assert names(["acme/*"]) == []
+
+
+def test_ir_records_carry_link_description_and_local_path(filled):
+    """``ir find`` shows the link and joins a package with its repo on local_path."""
+    from ghir.search import ir_records
+
+    store, root = filled
+    clones = local_clones([root / "src"])
+    recs = {r["id"]: r for r in ir_records(store, clones=clones)}
+    cards, tutor = recs["acme/cards"], recs["other/tutor"]
+    assert cards["local_path"] == str(root / "src" / "cards")
+    assert cards["url"] == "https://github.com/acme/cards"
+    assert cards["description"] == "Flashcards with spaced repetition"
+    assert tutor["local_path"] is None
