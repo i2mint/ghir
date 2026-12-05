@@ -29,6 +29,14 @@ Ranker = Callable[..., list[tuple[str, float]]]
 
 #: Record fields lifted into ir filter metadata (usable as ``filter=`` in ir).
 METADATA_KEYS = ("owner", "language", "is_fork", "is_archived", "is_private")
+
+#: Fields an ir result shows and joins on: the web link, a one-line description, and
+#: where the repo is cloned on this machine (``ir find`` merges a local package hit
+#: with its repository hit on that path).
+DISPLAY_KEYS = ("url", "description", "local_path")
+
+#: Every field an ir record carries besides ``id`` and ``text``.
+RECORD_KEYS = METADATA_KEYS + DISPLAY_KEYS
 DFLT_K = 20
 DFLT_IR_MODE = "hybrid"
 
@@ -54,13 +62,27 @@ def ir_records(
     store: Mapping[str, Mapping] | None = None,
     *,
     extract: str | Extractor | None = None,
+    clones: Mapping[str, str] | None = None,
 ) -> list[dict]:
-    """Cached repos as ir records: ``{"id", "text", <metadata keys>}``."""
+    """Cached repos as ir records: ``{"id", "text", <metadata and display keys>}``.
+
+    ``local_path`` is where the repo is cloned on this machine (``None`` if nowhere),
+    from ``clones`` (``{"owner/name" lowercased: path}``; default: a scan of the
+    configured ``local_roots``).
+    """
     s = _settings(extract=extract)
     store = repo_store(s["cache_dir"]) if store is None else store
     fn = resolve_extractor(s["extract"])
+    clones = local_clones(s["local_roots"]) if clones is None else clones
     return [
-        {"id": rid, "text": fn(rec), **{k: rec.get(k) for k in METADATA_KEYS}}
+        {
+            "id": rid,
+            "text": fn(rec),
+            **{k: rec.get(k) for k in METADATA_KEYS},
+            "url": rec.get("url") or f"https://github.com/{rid}",
+            "description": rec.get("description") or "",
+            "local_path": clones.get(rid.lower()),
+        }
         for rid, rec in store.items()
     ]
 
@@ -103,7 +125,7 @@ def ir_rank(
     source = ir.CorpusSource.from_records(
         name=corpus_name,
         fetcher=lambda: list(docs.values()),
-        metadata_keys=METADATA_KEYS,
+        metadata_keys=RECORD_KEYS,
         embedder=embedder,
     )
     corpus = ir.build(source, store=ir_store)
@@ -172,7 +194,7 @@ def search(
         and (include_forks or not rec.get("is_fork"))
         and (include_archived or not rec.get("is_archived"))
     }
-    docs = {r["id"]: r for r in ir_records(repos, extract=s["extract"])}
+    docs = {r["id"]: r for r in ir_records(repos, extract=s["extract"], clones=clones)}
     ranker = rankers[rank] if isinstance(rank, str) else rank
     if ranker is ir_rank:
         rank_kw.setdefault("corpus_name", _corpus_name(s["corpus_name"], s["extract"]))
@@ -201,5 +223,5 @@ def register_corpus(name: str | None = None) -> dict:
         name or _settings()["corpus_name"],
         "records",
         fetcher="ghir:records",
-        metadata_keys=list(METADATA_KEYS),
+        metadata_keys=list(RECORD_KEYS),
     )
