@@ -1,36 +1,36 @@
 {
   "schema_version": 1,
-  "built_at": "2026-11-24T01:14:46Z",
+  "built_at": "2026-12-05T16:21:21Z",
   "package": {
     "name": "ghir",
-    "version": "0.0.5",
+    "version": "0.0.6",
     "display_name": "ghir",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "39f042a2dc24d2f098c5a98c3362ae6ee7c8f99a",
-    "short_commit": "39f042a",
+    "commit": "abb87aa773d7465fa94c158fd7a3eda48c8ea15a",
+    "short_commit": "abb87aa",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/i2mint/ghir",
-    "commit_url": "https://github.com/i2mint/ghir/commit/39f042a2dc24d2f098c5a98c3362ae6ee7c8f99a",
+    "commit_url": "https://github.com/i2mint/ghir/commit/abb87aa773d7465fa94c158fd7a3eda48c8ea15a",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "i2mint/ghir",
-    "sha": "39f042a2dc24d2f098c5a98c3362ae6ee7c8f99a",
+    "sha": "abb87aa773d7465fa94c158fd7a3eda48c8ea15a",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "45303399219",
-    "run_url": "https://github.com/i2mint/ghir/actions/runs/45303399219",
+    "run_id": "47541385253",
+    "run_url": "https://github.com/i2mint/ghir/actions/runs/47541385253",
     "server_url": "https://github.com"
   },
   "tools": {
-    "epythet": "0.2.25",
+    "epythet": "0.2.26",
     "sphinx": "9.1.1",
     "docutils": "0.22.4",
     "python": "3.12.16"
@@ -61,15 +61,13 @@
   "pypi": {
     "checked": true,
     "latest": "0.0.6",
-    "relation": "behind",
+    "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/i2mint/ghir && cd ghir\ngit checkout 39f042a2dc24d2f098c5a98c3362ae6ee7c8f99a\npip install \"epythet==0.2.25\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/i2mint/ghir && cd ghir\ngit checkout abb87aa773d7465fa94c158fd7a3eda48c8ea15a\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": false,
-    "notes": [
-      "The documented version (0.0.5) is behind the latest release on PyPI (0.0.6): `pip install ghir` gives newer code than these docs describe."
-    ]
+    "aligned": true,
+    "notes": []
   }
 }

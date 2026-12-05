@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=282f96c0"></script>
+    <script src="../../_static/documentation_options.js?v=1fd71caa"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.5" />
+  <meta name="docsearch:version" content="0.0.6" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -729,6 +729,14 @@ window.runMermaid = runMermaid;</script>
 
 <span class="c1">#: Record fields lifted into ir filter metadata (usable as ``filter=`` in ir).</span>
 <span class="n">METADATA_KEYS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"owner"</span><span class="p">,</span> <span class="s2">"language"</span><span class="p">,</span> <span class="s2">"is_fork"</span><span class="p">,</span> <span class="s2">"is_archived"</span><span class="p">,</span> <span class="s2">"is_private"</span><span class="p">)</span>
+
+<span class="c1">#: Fields an ir result shows and joins on: the web link, a one-line description, and</span>
+<span class="c1">#: where the repo is cloned on this machine (``ir find`` merges a local package hit</span>
+<span class="c1">#: with its repository hit on that path).</span>
+<span class="n">DISPLAY_KEYS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"url"</span><span class="p">,</span> <span class="s2">"description"</span><span class="p">,</span> <span class="s2">"local_path"</span><span class="p">)</span>
+
+<span class="c1">#: Every field an ir record carries besides ``id`` and ``text``.</span>
+<span class="n">RECORD_KEYS</span> <span class="o">=</span> <span class="n">METADATA_KEYS</span> <span class="o">+</span> <span class="n">DISPLAY_KEYS</span>
 <span class="n">DFLT_K</span> <span class="o">=</span> <span class="mi">20</span>
 <span class="n">DFLT_IR_MODE</span> <span class="o">=</span> <span class="s2">"hybrid"</span>
 
@@ -757,13 +765,27 @@ window.runMermaid = runMermaid;</script>
     <span class="n">store</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="o">*</span><span class="p">,</span>
     <span class="n">extract</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Extractor</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">clones</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""Cached repos as ir records: ``{"id", "text", &lt;metadata keys&gt;}``."""</span>
+<span class="w">    </span><span class="sd">"""Cached repos as ir records: ``{"id", "text", &lt;metadata and display keys&gt;}``.</span>
+
+<span class="sd">    ``local_path`` is where the repo is cloned on this machine (``None`` if nowhere),</span>
+<span class="sd">    from ``clones`` (``{"owner/name" lowercased: path}``; default: a scan of the</span>
+<span class="sd">    configured ``local_roots``).</span>
+<span class="sd">    """</span>
     <span class="n">s</span> <span class="o">=</span> <span class="n">_settings</span><span class="p">(</span><span class="n">extract</span><span class="o">=</span><span class="n">extract</span><span class="p">)</span>
     <span class="n">store</span> <span class="o">=</span> <span class="n">repo_store</span><span class="p">(</span><span class="n">s</span><span class="p">[</span><span class="s2">"cache_dir"</span><span class="p">])</span> <span class="k">if</span> <span class="n">store</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">store</span>
     <span class="n">fn</span> <span class="o">=</span> <span class="n">resolve_extractor</span><span class="p">(</span><span class="n">s</span><span class="p">[</span><span class="s2">"extract"</span><span class="p">])</span>
+    <span class="n">clones</span> <span class="o">=</span> <span class="n">local_clones</span><span class="p">(</span><span class="n">s</span><span class="p">[</span><span class="s2">"local_roots"</span><span class="p">])</span> <span class="k">if</span> <span class="n">clones</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">clones</span>
     <span class="k">return</span> <span class="p">[</span>
-        <span class="p">{</span><span class="s2">"id"</span><span class="p">:</span> <span class="n">rid</span><span class="p">,</span> <span class="s2">"text"</span><span class="p">:</span> <span class="n">fn</span><span class="p">(</span><span class="n">rec</span><span class="p">),</span> <span class="o">**</span><span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">rec</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">k</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">METADATA_KEYS</span><span class="p">}}</span>
+        <span class="p">{</span>
+            <span class="s2">"id"</span><span class="p">:</span> <span class="n">rid</span><span class="p">,</span>
+            <span class="s2">"text"</span><span class="p">:</span> <span class="n">fn</span><span class="p">(</span><span class="n">rec</span><span class="p">),</span>
+            <span class="o">**</span><span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">rec</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">k</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">METADATA_KEYS</span><span class="p">},</span>
+            <span class="s2">"url"</span><span class="p">:</span> <span class="n">rec</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"url"</span><span class="p">)</span> <span class="ow">or</span> <span class="sa">f</span><span class="s2">"https://github.com/</span><span class="si">{</span><span class="n">rid</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+            <span class="s2">"description"</span><span class="p">:</span> <span class="n">rec</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"description"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">,</span>
+            <span class="s2">"local_path"</span><span class="p">:</span> <span class="n">clones</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">rid</span><span class="o">.</span><span class="n">lower</span><span class="p">()),</span>
+        <span class="p">}</span>
         <span class="k">for</span> <span class="n">rid</span><span class="p">,</span> <span class="n">rec</span> <span class="ow">in</span> <span class="n">store</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
     <span class="p">]</span>
 
@@ -811,7 +833,7 @@ window.runMermaid = runMermaid;</script>
     <span class="n">source</span> <span class="o">=</span> <span class="n">ir</span><span class="o">.</span><span class="n">CorpusSource</span><span class="o">.</span><span class="n">from_records</span><span class="p">(</span>
         <span class="n">name</span><span class="o">=</span><span class="n">corpus_name</span><span class="p">,</span>
         <span class="n">fetcher</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="nb">list</span><span class="p">(</span><span class="n">docs</span><span class="o">.</span><span class="n">values</span><span class="p">()),</span>
-        <span class="n">metadata_keys</span><span class="o">=</span><span class="n">METADATA_KEYS</span><span class="p">,</span>
+        <span class="n">metadata_keys</span><span class="o">=</span><span class="n">RECORD_KEYS</span><span class="p">,</span>
         <span class="n">embedder</span><span class="o">=</span><span class="n">embedder</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">corpus</span> <span class="o">=</span> <span class="n">ir</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">store</span><span class="o">=</span><span class="n">ir_store</span><span class="p">)</span>
@@ -884,7 +906,7 @@ window.runMermaid = runMermaid;</script>
         <span class="ow">and</span> <span class="p">(</span><span class="n">include_forks</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">rec</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"is_fork"</span><span class="p">))</span>
         <span class="ow">and</span> <span class="p">(</span><span class="n">include_archived</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">rec</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"is_archived"</span><span class="p">))</span>
     <span class="p">}</span>
-    <span class="n">docs</span> <span class="o">=</span> <span class="p">{</span><span class="n">r</span><span class="p">[</span><span class="s2">"id"</span><span class="p">]:</span> <span class="n">r</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">ir_records</span><span class="p">(</span><span class="n">repos</span><span class="p">,</span> <span class="n">extract</span><span class="o">=</span><span class="n">s</span><span class="p">[</span><span class="s2">"extract"</span><span class="p">])}</span>
+    <span class="n">docs</span> <span class="o">=</span> <span class="p">{</span><span class="n">r</span><span class="p">[</span><span class="s2">"id"</span><span class="p">]:</span> <span class="n">r</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">ir_records</span><span class="p">(</span><span class="n">repos</span><span class="p">,</span> <span class="n">extract</span><span class="o">=</span><span class="n">s</span><span class="p">[</span><span class="s2">"extract"</span><span class="p">],</span> <span class="n">clones</span><span class="o">=</span><span class="n">clones</span><span class="p">)}</span>
     <span class="n">ranker</span> <span class="o">=</span> <span class="n">rankers</span><span class="p">[</span><span class="n">rank</span><span class="p">]</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">rank</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">else</span> <span class="n">rank</span>
     <span class="k">if</span> <span class="n">ranker</span> <span class="ow">is</span> <span class="n">ir_rank</span><span class="p">:</span>
         <span class="n">rank_kw</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"corpus_name"</span><span class="p">,</span> <span class="n">_corpus_name</span><span class="p">(</span><span class="n">s</span><span class="p">[</span><span class="s2">"corpus_name"</span><span class="p">],</span> <span class="n">s</span><span class="p">[</span><span class="s2">"extract"</span><span class="p">]))</span>
@@ -915,7 +937,7 @@ window.runMermaid = runMermaid;</script>
         <span class="n">name</span> <span class="ow">or</span> <span class="n">_settings</span><span class="p">()[</span><span class="s2">"corpus_name"</span><span class="p">],</span>
         <span class="s2">"records"</span><span class="p">,</span>
         <span class="n">fetcher</span><span class="o">=</span><span class="s2">"ghir:records"</span><span class="p">,</span>
-        <span class="n">metadata_keys</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="n">METADATA_KEYS</span><span class="p">),</span>
+        <span class="n">metadata_keys</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="n">RECORD_KEYS</span><span class="p">),</span>
     <span class="p">)</span></div>
 
 </pre></div>

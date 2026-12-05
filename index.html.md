@@ -52,11 +52,11 @@ An owner excluded with `owner/*` is never queried. `local_exclude` takes pattern
 
 ## Using it from ir
 
-`ghir refresh` also registers the cache as the ir corpus `gh_repos` (a `records` corpus whose fetcher is `ghir:records`), so ir’s own tools see it:
+`ghir refresh` also registers the cache as the ir corpus `gh_repos` (a `records` corpus whose fetcher is `ghir:records`), so ir’s own tools see it. Each record carries the repo’s `url`, `description` and `local_path` (where it is cloned here, or none), so `ir find` shows a link and merges a local package with its repository into one result:
 
 ```bash
 ir discover gh_repos "spaced repetition"
-ir discover gh_repos packages "audio tagging"    # federated with the local packages corpus
+ir find "audio tagging" --scope repos,packages   # one result per thing: package + its repo
 ```
 
 Why this is a separate package and not part of ir: [docs/adr/0001-where-ghir-lives.md]().
