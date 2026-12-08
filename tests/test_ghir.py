@@ -254,3 +254,38 @@ def test_ir_records_carry_link_description_and_local_path(filled):
     assert cards["url"] == "https://github.com/acme/cards"
     assert cards["description"] == "Flashcards with spaced repetition"
     assert tutor["local_path"] is None
+
+
+def _clone(path, config):
+    (path / ".git").mkdir(parents=True)
+    (path / ".git" / "config").write_text(config)
+    return path
+
+
+def _worktree(path, main):
+    """A linked worktree of ``main``, as ``git worktree add`` lays it out."""
+    git_dir = main / ".git" / "worktrees" / path.name
+    git_dir.mkdir(parents=True)
+    (git_dir / "commondir").write_text("../..\n")
+    path.mkdir(parents=True)
+    (path / ".git").write_text(f"gitdir: {git_dir}\n")
+    return path
+
+
+def test_local_clones_reads_the_origin_remote_only(tmp_path):
+    upstream = '[remote "upstream"]\n\turl = https://github.com/them/lib.git\n'
+    mine = '[remote "origin"]\n\turl = https://github.com/me/lib.git\n'
+    fork = _clone(tmp_path / "fork", upstream + mine)
+    _clone(tmp_path / "elsewhere", upstream + '[remote "origin"]\n\turl = /srv/x\n')
+    assert local_clones([tmp_path]) == {"me/lib": str(fork)}
+
+
+def test_local_clones_sees_worktrees_but_prefers_the_main_clone(tmp_path):
+    config = '[remote "origin"]\n\turl = git@github.com:acme/cards.git\n'
+    main = _clone(tmp_path / "repos" / "cards", config)
+    tree = _worktree(tmp_path / "a_trees" / "cards-fix", main)
+    assert local_clones([tmp_path / "a_trees"]) == {"acme/cards": str(tree)}
+    # found first by the walk, still not preferred
+    assert local_clones([tmp_path / "a_trees", tmp_path / "repos"]) == {
+        "acme/cards": str(main)
+    }

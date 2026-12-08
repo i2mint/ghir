@@ -17,34 +17,78 @@ from pathlib import Path
 DFLT_MAX_DEPTH = 3
 _SKIP = {"node_modules", ".venv", "venv", "__pycache__", "site-packages", ".git"}
 _GITHUB_REMOTE = re.compile(
-    r"url\s*=\s*\S*github\.com[:/]([^/\s]+)/([^/\s]+?)(?:\.git)?/?\s*$", re.M
+    r"\s*url\s*=\s*\S*github\.com[:/]([^/\s]+)/([^/\s]+?)(?:\.git)?/?\s*$"
 )
+_SECTION = re.compile(r"\s*\[")
+_ORIGIN_SECTION = re.compile(r'\s*\[remote\s+"origin"\]')
 
 
 def origin_repo_id(config_text: str) -> str | None:
-    """The ``owner/name`` of the first GitHub remote in a ``.git/config``.
+    """The ``owner/name`` of the ``origin`` remote in a ``.git/config``, if on GitHub.
 
     >>> origin_repo_id('[remote "origin"]\\n\\turl = git@github.com:i2mint/ir.git\\n')
     'i2mint/ir'
     >>> origin_repo_id('url = https://github.com/thorwhalen/learny\\n')
     'thorwhalen/learny'
+
+    Another remote (a fork's ``upstream``) is someone else's repository:
+
+    >>> origin_repo_id(
+    ...     '[remote "upstream"]\\n\\turl = https://github.com/them/lib\\n'
+    ...     '[remote "origin"]\\n\\turl = https://example.org/me/lib.git\\n'
+    ... ) is None
+    True
     """
-    m = _GITHUB_REMOTE.search(config_text)
-    return f"{m.group(1)}/{m.group(2)}" if m else None
+    in_origin = True  # a bare fragment with no section header is taken as origin's
+    for line in config_text.splitlines():
+        if _SECTION.match(line):
+            in_origin = bool(_ORIGIN_SECTION.match(line))
+        elif in_origin:
+            m = _GITHUB_REMOTE.match(line)
+            if m:
+                return f"{m.group(1)}/{m.group(2)}"
+    return None
+
+
+def _config_file(checkout: Path) -> Path | None:
+    """The git config of the checkout at ``checkout``, or None if it is not one.
+
+    ``.git`` is a directory in a plain clone, and a ``gitdir: ...`` file in a linked
+    worktree (whose config is the main clone's, named by ``commondir``) or a submodule.
+    """
+    git_dir = checkout / ".git"
+    try:
+        if git_dir.is_file():
+            pointer = git_dir.read_text(errors="replace").strip()
+            if not pointer.startswith("gitdir:"):
+                return None
+            git_dir = checkout / pointer.removeprefix("gitdir:").strip()
+            common = git_dir / "commondir"
+            if common.is_file():
+                git_dir = git_dir / common.read_text(errors="replace").strip()
+        config = git_dir / "config"
+        return config if config.is_file() else None
+    except OSError:
+        return None
 
 
 def local_clones(
     roots: Iterable[str | Path], *, max_depth: int = DFLT_MAX_DEPTH
 ) -> dict[str, str]:
-    """``{"owner/name" (lowercased): path}`` for git checkouts under ``roots``."""
+    """``{"owner/name" (lowercased): path}`` for git checkouts under ``roots``.
+
+    A linked worktree is reported only when its main clone is not under ``roots``.
+    """
     found: dict[str, str] = {}
+    linked: dict[str, str] = {}  # worktrees and submodules: ``.git`` is a file
 
     def walk(d: Path, depth: int):
-        cfg = d / ".git" / "config"
-        if cfg.is_file():
+        cfg = _config_file(d)
+        if cfg is not None:
             rid = origin_repo_id(cfg.read_text(errors="replace"))
             if rid:
-                found.setdefault(rid.lower(), str(d))
+                target = linked if (d / ".git").is_file() else found
+                target.setdefault(rid.lower(), str(d))
         if depth >= max_depth:
             return
         try:
@@ -57,7 +101,7 @@ def local_clones(
 
     for root in roots:
         walk(Path(root).expanduser(), 0)
-    return found
+    return {**linked, **found}
 
 
 def excluded_clones(
