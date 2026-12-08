@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-05T16:21:21Z",
+  "built_at": "2026-12-08T09:47:06Z",
   "package": {
     "name": "ghir",
-    "version": "0.0.6",
+    "version": "0.0.7",
     "display_name": "ghir",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "abb87aa773d7465fa94c158fd7a3eda48c8ea15a",
-    "short_commit": "abb87aa",
+    "commit": "c2dac6b22f2c25f891376ec4e1db3f0ffc6bac1c",
+    "short_commit": "c2dac6b",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/i2mint/ghir",
-    "commit_url": "https://github.com/i2mint/ghir/commit/abb87aa773d7465fa94c158fd7a3eda48c8ea15a",
+    "commit_url": "https://github.com/i2mint/ghir/commit/c2dac6b22f2c25f891376ec4e1db3f0ffc6bac1c",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "i2mint/ghir",
-    "sha": "abb87aa773d7465fa94c158fd7a3eda48c8ea15a",
+    "sha": "c2dac6b22f2c25f891376ec4e1db3f0ffc6bac1c",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "47541385253",
-    "run_url": "https://github.com/i2mint/ghir/actions/runs/47541385253",
+    "run_id": "48032684946",
+    "run_url": "https://github.com/i2mint/ghir/actions/runs/48032684946",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -60,14 +60,16 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.6",
-    "relation": "same",
+    "latest": "0.0.8",
+    "relation": "behind",
     "error": null
   },
-  "reproduce": "git clone https://github.com/i2mint/ghir && cd ghir\ngit checkout abb87aa773d7465fa94c158fd7a3eda48c8ea15a\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/i2mint/ghir && cd ghir\ngit checkout c2dac6b22f2c25f891376ec4e1db3f0ffc6bac1c\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": true,
-    "notes": []
+    "aligned": false,
+    "notes": [
+      "The documented version (0.0.7) is behind the latest release on PyPI (0.0.8): `pip install ghir` gives newer code than these docs describe."
+    ]
   }
 }

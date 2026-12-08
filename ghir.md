@@ -1,4 +1,4 @@
-> built 2026-12-05 16:21 UTC from abb87aa (main) · ghir 0.0.6. Details: build_info.json
+> built 2026-12-08 09:47 UTC from c2dac6b (main) · ghir 0.0.7. Details: build_info.json
 
 # index.html.md
 
@@ -409,6 +409,8 @@ Rank with `ir`: build (incrementally) then `ir.search`.
 
 `{"owner/name" (lowercased): path}` for git checkouts under `roots`.
 
+A linked worktree is reported only when its main clone is not under `roots`.
+
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
@@ -502,7 +504,7 @@ Scans root directories a few levels deep for git checkouts and reads each one’
 | [`excluded_clones`](_autosummary/ghir.local.html.md#ghir.local.excluded_clones)(clones, patterns, \*[, roots])   | Ids of `clones` whose path matches a pattern, absolute or root-relative.   |
 |---------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------|
 | [`local_clones`](_autosummary/ghir.local.html.md#ghir.local.local_clones)(roots, \*[, max_depth])             | `{"owner/name" (lowercased): path}` for git checkouts under `roots`.       |
-| [`origin_repo_id`](_autosummary/ghir.local.html.md#ghir.local.origin_repo_id)(config_text)                      | The `owner/name` of the first GitHub remote in a `.git/config`.            |
+| [`origin_repo_id`](_autosummary/ghir.local.html.md#ghir.local.origin_repo_id)(config_text)                      | The `owner/name` of the `origin` remote in a `.git/config`, if on GitHub.  |
 
 ### ghir.local.DFLT_MAX_DEPTH *= 3*
 
@@ -524,18 +526,30 @@ Ids of `clones` whose path matches a pattern, absolute or root-relative.
 
 `{"owner/name" (lowercased): path}` for git checkouts under `roots`.
 
+A linked worktree is reported only when its main clone is not under `roots`.
+
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
 ### ghir.local.origin_repo_id(config_text)
 
-The `owner/name` of the first GitHub remote in a `.git/config`.
+The `owner/name` of the `origin` remote in a `.git/config`, if on GitHub.
 
 ```pycon
 >>> origin_repo_id('[remote "origin"]\n\turl = git@github.com:i2mint/ir.git\n')
 'i2mint/ir'
 >>> origin_repo_id('url = https://github.com/thorwhalen/learny\n')
 'thorwhalen/learny'
+```
+
+Another remote (a fork’s `upstream`) is someone else’s repository:
+
+```pycon
+>>> origin_repo_id(
+...     '[remote "upstream"]\n\turl = https://github.com/them/lib\n'
+...     '[remote "origin"]\n\turl = https://example.org/me/lib.git\n'
+... ) is None
+True
 ```
 
 * **Return type:**
@@ -701,16 +715,18 @@ Offline: reads the cache filled by [`ghir.cache.refresh()`](_autosummary/ghir.ca
 
 # About this build
 
-This documentation was built on **2026-12-05 16:21 UTC** from commit <a href="https://github.com/i2mint/ghir/commit/abb87aa773d7465fa94c158fd7a3eda48c8ea15a"><code>abb87aa</code></a> on branch <code>main</code>, for **ghir 0.0.6** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-08 09:47 UTC** from commit <a href="https://github.com/i2mint/ghir/commit/c2dac6b22f2c25f891376ec4e1db3f0ffc6bac1c"><code>c2dac6b</code></a> on branch <code>main</code>, for **ghir 0.0.7** (from <code>pyproject.toml</code>).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.7) is behind the latest release on PyPI (0.0.8): `pip install ghir` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                                                                                                                                    |
 |---------------------|----------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/i2mint/ghir/commit/abb87aa773d7465fa94c158fd7a3eda48c8ea15a"><code>abb87aa773d7465fa94c158fd7a3eda48c8ea15a</code></a> |
+| Commit              | <a href="https://github.com/i2mint/ghir/commit/c2dac6b22f2c25f891376ec4e1db3f0ffc6bac1c"><code>c2dac6b22f2c25f891376ec4e1db3f0ffc6bac1c</code></a> |
 | Branch              | <code>main</code>                                                                                                                                  |
 | Tags at this commit | none                                                                                                                                               |
 | Working tree        | clean                                                                                                                                              |
@@ -721,9 +737,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>i2mint/ghir</code>                                                                   |
-| Run          | <a href="https://github.com/i2mint/ghir/actions/runs/47541385253">47541385253</a>          |
+| Run          | <a href="https://github.com/i2mint/ghir/actions/runs/48032684946">48032684946</a>          |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>abb87aa773d7465fa94c158fd7a3eda48c8ea15a</code> (in the history of the built commit) |
+| Event commit | <code>c2dac6b22f2c25f891376ec4e1db3f0ffc6bac1c</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -748,13 +764,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/ghir/0.0.6/">0.0.6</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/ghir/0.0.8/">0.0.8</a>, newer than the documented version (0.0.7).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/ghir && cd ghir
-git checkout abb87aa773d7465fa94c158fd7a3eda48c8ea15a
+git checkout c2dac6b22f2c25f891376ec4e1db3f0ffc6bac1c
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

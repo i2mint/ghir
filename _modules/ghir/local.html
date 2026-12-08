@@ -27,8 +27,8 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="../../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
@@ -36,12 +36,12 @@
     <link rel="stylesheet" type="text/css" href="../../_static/epythet.css?v=1ba707ae" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=1fd71caa"></script>
+    <script src="../../_static/documentation_options.js?v=bbaf98b3"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.6" />
+  <meta name="docsearch:version" content="0.0.7" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -717,23 +717,62 @@ window.runMermaid = runMermaid;</script>
 <span class="n">DFLT_MAX_DEPTH</span> <span class="o">=</span> <span class="mi">3</span>
 <span class="n">_SKIP</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"node_modules"</span><span class="p">,</span> <span class="s2">".venv"</span><span class="p">,</span> <span class="s2">"venv"</span><span class="p">,</span> <span class="s2">"__pycache__"</span><span class="p">,</span> <span class="s2">"site-packages"</span><span class="p">,</span> <span class="s2">".git"</span><span class="p">}</span>
 <span class="n">_GITHUB_REMOTE</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span>
-    <span class="sa">r</span><span class="s2">"url\s*=\s*\S*github\.com[:/]([^/\s]+)/([^/\s]+?)(?:\.git)?/?\s*$"</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">M</span>
+    <span class="sa">r</span><span class="s2">"\s*url\s*=\s*\S*github\.com[:/]([^/\s]+)/([^/\s]+?)(?:\.git)?/?\s*$"</span>
 <span class="p">)</span>
+<span class="n">_SECTION</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"\s*\["</span><span class="p">)</span>
+<span class="n">_ORIGIN_SECTION</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s1">'\s*\[remote\s+"origin"\]'</span><span class="p">)</span>
 
 
 <div class="viewcode-block" id="origin_repo_id">
 <a class="viewcode-back" href="../../_autosummary/ghir.local.html#ghir.origin_repo_id">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">origin_repo_id</span><span class="p">(</span><span class="n">config_text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""The ``owner/name`` of the first GitHub remote in a ``.git/config``.</span>
+<span class="w">    </span><span class="sd">"""The ``owner/name`` of the ``origin`` remote in a ``.git/config``, if on GitHub.</span>
 
 <span class="sd">    &gt;&gt;&gt; origin_repo_id('[remote "origin"]\\n\\turl = git@github.com:i2mint/ir.git\\n')</span>
 <span class="sd">    'i2mint/ir'</span>
 <span class="sd">    &gt;&gt;&gt; origin_repo_id('url = https://github.com/thorwhalen/learny\\n')</span>
 <span class="sd">    'thorwhalen/learny'</span>
-<span class="sd">    """</span>
-    <span class="n">m</span> <span class="o">=</span> <span class="n">_GITHUB_REMOTE</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">config_text</span><span class="p">)</span>
-    <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="n">m</span> <span class="k">else</span> <span class="kc">None</span></div>
 
+<span class="sd">    Another remote (a fork's ``upstream``) is someone else's repository:</span>
+
+<span class="sd">    &gt;&gt;&gt; origin_repo_id(</span>
+<span class="sd">    ...     '[remote "upstream"]\\n\\turl = https://github.com/them/lib\\n'</span>
+<span class="sd">    ...     '[remote "origin"]\\n\\turl = https://example.org/me/lib.git\\n'</span>
+<span class="sd">    ... ) is None</span>
+<span class="sd">    True</span>
+<span class="sd">    """</span>
+    <span class="n">in_origin</span> <span class="o">=</span> <span class="kc">True</span>  <span class="c1"># a bare fragment with no section header is taken as origin's</span>
+    <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">config_text</span><span class="o">.</span><span class="n">splitlines</span><span class="p">():</span>
+        <span class="k">if</span> <span class="n">_SECTION</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">line</span><span class="p">):</span>
+            <span class="n">in_origin</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="n">_ORIGIN_SECTION</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">line</span><span class="p">))</span>
+        <span class="k">elif</span> <span class="n">in_origin</span><span class="p">:</span>
+            <span class="n">m</span> <span class="o">=</span> <span class="n">_GITHUB_REMOTE</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">m</span><span class="p">:</span>
+                <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+    <span class="k">return</span> <span class="kc">None</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_config_file</span><span class="p">(</span><span class="n">checkout</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The git config of the checkout at ``checkout``, or None if it is not one.</span>
+
+<span class="sd">    ``.git`` is a directory in a plain clone, and a ``gitdir: ...`` file in a linked</span>
+<span class="sd">    worktree (whose config is the main clone's, named by ``commondir``) or a submodule.</span>
+<span class="sd">    """</span>
+    <span class="n">git_dir</span> <span class="o">=</span> <span class="n">checkout</span> <span class="o">/</span> <span class="s2">".git"</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">git_dir</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
+            <span class="n">pointer</span> <span class="o">=</span> <span class="n">git_dir</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">errors</span><span class="o">=</span><span class="s2">"replace"</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">pointer</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"gitdir:"</span><span class="p">):</span>
+                <span class="k">return</span> <span class="kc">None</span>
+            <span class="n">git_dir</span> <span class="o">=</span> <span class="n">checkout</span> <span class="o">/</span> <span class="n">pointer</span><span class="o">.</span><span class="n">removeprefix</span><span class="p">(</span><span class="s2">"gitdir:"</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+            <span class="n">common</span> <span class="o">=</span> <span class="n">git_dir</span> <span class="o">/</span> <span class="s2">"commondir"</span>
+            <span class="k">if</span> <span class="n">common</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
+                <span class="n">git_dir</span> <span class="o">=</span> <span class="n">git_dir</span> <span class="o">/</span> <span class="n">common</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">errors</span><span class="o">=</span><span class="s2">"replace"</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+        <span class="n">config</span> <span class="o">=</span> <span class="n">git_dir</span> <span class="o">/</span> <span class="s2">"config"</span>
+        <span class="k">return</span> <span class="n">config</span> <span class="k">if</span> <span class="n">config</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span> <span class="k">else</span> <span class="kc">None</span>
+    <span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
 
 
 <div class="viewcode-block" id="local_clones">
@@ -741,15 +780,20 @@ window.runMermaid = runMermaid;</script>
 <span class="k">def</span><span class="w"> </span><span class="nf">local_clones</span><span class="p">(</span>
     <span class="n">roots</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">max_depth</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">DFLT_MAX_DEPTH</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""``{"owner/name" (lowercased): path}`` for git checkouts under ``roots``."""</span>
+<span class="w">    </span><span class="sd">"""``{"owner/name" (lowercased): path}`` for git checkouts under ``roots``.</span>
+
+<span class="sd">    A linked worktree is reported only when its main clone is not under ``roots``.</span>
+<span class="sd">    """</span>
     <span class="n">found</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">linked</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>  <span class="c1"># worktrees and submodules: ``.git`` is a file</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">walk</span><span class="p">(</span><span class="n">d</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">depth</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
-        <span class="n">cfg</span> <span class="o">=</span> <span class="n">d</span> <span class="o">/</span> <span class="s2">".git"</span> <span class="o">/</span> <span class="s2">"config"</span>
-        <span class="k">if</span> <span class="n">cfg</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
+        <span class="n">cfg</span> <span class="o">=</span> <span class="n">_config_file</span><span class="p">(</span><span class="n">d</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">cfg</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">rid</span> <span class="o">=</span> <span class="n">origin_repo_id</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">errors</span><span class="o">=</span><span class="s2">"replace"</span><span class="p">))</span>
             <span class="k">if</span> <span class="n">rid</span><span class="p">:</span>
-                <span class="n">found</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">rid</span><span class="o">.</span><span class="n">lower</span><span class="p">(),</span> <span class="nb">str</span><span class="p">(</span><span class="n">d</span><span class="p">))</span>
+                <span class="n">target</span> <span class="o">=</span> <span class="n">linked</span> <span class="k">if</span> <span class="p">(</span><span class="n">d</span> <span class="o">/</span> <span class="s2">".git"</span><span class="p">)</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span> <span class="k">else</span> <span class="n">found</span>
+                <span class="n">target</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">rid</span><span class="o">.</span><span class="n">lower</span><span class="p">(),</span> <span class="nb">str</span><span class="p">(</span><span class="n">d</span><span class="p">))</span>
         <span class="k">if</span> <span class="n">depth</span> <span class="o">&gt;=</span> <span class="n">max_depth</span><span class="p">:</span>
             <span class="k">return</span>
         <span class="k">try</span><span class="p">:</span>
@@ -762,7 +806,7 @@ window.runMermaid = runMermaid;</script>
 
     <span class="k">for</span> <span class="n">root</span> <span class="ow">in</span> <span class="n">roots</span><span class="p">:</span>
         <span class="n">walk</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">root</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">(),</span> <span class="mi">0</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">found</span></div>
+    <span class="k">return</span> <span class="p">{</span><span class="o">**</span><span class="n">linked</span><span class="p">,</span> <span class="o">**</span><span class="n">found</span><span class="p">}</span></div>
 
 
 
@@ -827,8 +871,8 @@ window.runMermaid = runMermaid;</script>
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -840,7 +884,7 @@ window.runMermaid = runMermaid;</script>
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
 </p></div>
       
     </div>

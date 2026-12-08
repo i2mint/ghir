@@ -16,7 +16,7 @@ Scans root directories a few levels deep for git checkouts and reads each one’
 | [`excluded_clones`](#ghir.local.excluded_clones)(clones, patterns, \*[, roots])   | Ids of `clones` whose path matches a pattern, absolute or root-relative.   |
 |---------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------|
 | [`local_clones`](#ghir.local.local_clones)(roots, \*[, max_depth])             | `{"owner/name" (lowercased): path}` for git checkouts under `roots`.       |
-| [`origin_repo_id`](#ghir.local.origin_repo_id)(config_text)                      | The `owner/name` of the first GitHub remote in a `.git/config`.            |
+| [`origin_repo_id`](#ghir.local.origin_repo_id)(config_text)                      | The `owner/name` of the `origin` remote in a `.git/config`, if on GitHub.  |
 
 ### ghir.local.DFLT_MAX_DEPTH *= 3*
 
@@ -38,18 +38,30 @@ Ids of `clones` whose path matches a pattern, absolute or root-relative.
 
 `{"owner/name" (lowercased): path}` for git checkouts under `roots`.
 
+A linked worktree is reported only when its main clone is not under `roots`.
+
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
 ### ghir.local.origin_repo_id(config_text)
 
-The `owner/name` of the first GitHub remote in a `.git/config`.
+The `owner/name` of the `origin` remote in a `.git/config`, if on GitHub.
 
 ```pycon
 >>> origin_repo_id('[remote "origin"]\n\turl = git@github.com:i2mint/ir.git\n')
 'i2mint/ir'
 >>> origin_repo_id('url = https://github.com/thorwhalen/learny\n')
 'thorwhalen/learny'
+```
+
+Another remote (a fork’s `upstream`) is someone else’s repository:
+
+```pycon
+>>> origin_repo_id(
+...     '[remote "upstream"]\n\turl = https://github.com/them/lib\n'
+...     '[remote "origin"]\n\turl = https://example.org/me/lib.git\n'
+... ) is None
+True
 ```
 
 * **Return type:**

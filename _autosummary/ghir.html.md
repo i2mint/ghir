@@ -86,6 +86,8 @@ Rank with `ir`: build (incrementally) then `ir.search`.
 
 `{"owner/name" (lowercased): path}` for git checkouts under `roots`.
 
+A linked worktree is reported only when its main clone is not under `roots`.
+
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 

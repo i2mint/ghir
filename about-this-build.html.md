@@ -2,16 +2,18 @@
 
 # About this build
 
-This documentation was built on **2026-12-05 16:21 UTC** from commit <a href="https://github.com/i2mint/ghir/commit/abb87aa773d7465fa94c158fd7a3eda48c8ea15a"><code>abb87aa</code></a> on branch <code>main</code>, for **ghir 0.0.6** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-08 09:47 UTC** from commit <a href="https://github.com/i2mint/ghir/commit/c2dac6b22f2c25f891376ec4e1db3f0ffc6bac1c"><code>c2dac6b</code></a> on branch <code>main</code>, for **ghir 0.0.7** (from <code>pyproject.toml</code>).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.7) is behind the latest release on PyPI (0.0.8): `pip install ghir` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                                                                                                                                    |
 |---------------------|----------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/i2mint/ghir/commit/abb87aa773d7465fa94c158fd7a3eda48c8ea15a"><code>abb87aa773d7465fa94c158fd7a3eda48c8ea15a</code></a> |
+| Commit              | <a href="https://github.com/i2mint/ghir/commit/c2dac6b22f2c25f891376ec4e1db3f0ffc6bac1c"><code>c2dac6b22f2c25f891376ec4e1db3f0ffc6bac1c</code></a> |
 | Branch              | <code>main</code>                                                                                                                                  |
 | Tags at this commit | none                                                                                                                                               |
 | Working tree        | clean                                                                                                                                              |
@@ -22,9 +24,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>i2mint/ghir</code>                                                                   |
-| Run          | <a href="https://github.com/i2mint/ghir/actions/runs/47541385253">47541385253</a>          |
+| Run          | <a href="https://github.com/i2mint/ghir/actions/runs/48032684946">48032684946</a>          |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>abb87aa773d7465fa94c158fd7a3eda48c8ea15a</code> (in the history of the built commit) |
+| Event commit | <code>c2dac6b22f2c25f891376ec4e1db3f0ffc6bac1c</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -49,13 +51,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/ghir/0.0.6/">0.0.6</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/ghir/0.0.8/">0.0.8</a>, newer than the documented version (0.0.7).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/ghir && cd ghir
-git checkout abb87aa773d7465fa94c158fd7a3eda48c8ea15a
+git checkout c2dac6b22f2c25f891376ec4e1db3f0ffc6bac1c
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
