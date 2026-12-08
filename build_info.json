@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-08T09:47:06Z",
+  "built_at": "2026-12-08T10:08:14Z",
   "package": {
     "name": "ghir",
-    "version": "0.0.7",
+    "version": "0.0.8",
     "display_name": "ghir",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "c2dac6b22f2c25f891376ec4e1db3f0ffc6bac1c",
-    "short_commit": "c2dac6b",
+    "commit": "fa581def654b9ad104f8732144ce9fa8f018d4d9",
+    "short_commit": "fa581de",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/i2mint/ghir",
-    "commit_url": "https://github.com/i2mint/ghir/commit/c2dac6b22f2c25f891376ec4e1db3f0ffc6bac1c",
+    "commit_url": "https://github.com/i2mint/ghir/commit/fa581def654b9ad104f8732144ce9fa8f018d4d9",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "i2mint/ghir",
-    "sha": "c2dac6b22f2c25f891376ec4e1db3f0ffc6bac1c",
+    "sha": "fa581def654b9ad104f8732144ce9fa8f018d4d9",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "48032684946",
-    "run_url": "https://github.com/i2mint/ghir/actions/runs/48032684946",
+    "run_id": "48036294181",
+    "run_url": "https://github.com/i2mint/ghir/actions/runs/48036294181",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -55,21 +55,19 @@
     "docs_dir": "docsrc"
   },
   "site": {
-    "modules_documented": 8,
-    "objects_documented": 44
+    "modules_documented": 9,
+    "objects_documented": 63
   },
   "pypi": {
     "checked": true,
     "latest": "0.0.8",
-    "relation": "behind",
+    "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/i2mint/ghir && cd ghir\ngit checkout c2dac6b22f2c25f891376ec4e1db3f0ffc6bac1c\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/i2mint/ghir && cd ghir\ngit checkout fa581def654b9ad104f8732144ce9fa8f018d4d9\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": false,
-    "notes": [
-      "The documented version (0.0.7) is behind the latest release on PyPI (0.0.8): `pip install ghir` gives newer code than these docs describe."
-    ]
+    "aligned": true,
+    "notes": []
   }
 }

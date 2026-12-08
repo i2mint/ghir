@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=bbaf98b3"></script>
+    <script src="_static/documentation_options.js?v=53b53b71"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.7" />
+  <meta name="docsearch:version" content="0.0.8" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -379,6 +379,14 @@ ghir<span class="w"> </span>search<span class="w"> </span><span class="s2">"flas
 </pre></div>
 </div>
 </section>
+<section id="issues-pull-requests-and-discussions">
+<h2>Issues, pull requests and discussions<a class="headerlink" href="#issues-pull-requests-and-discussions" title="Link to this heading">#</a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ghir<span class="w"> </span>refresh-threads<span class="w">                      </span><span class="c1"># threads of every cached repo</span>
+ghir<span class="w"> </span>search-threads<span class="w"> </span><span class="s2">"uploads fail on windows"</span><span class="w"> </span>--state<span class="w"> </span>open
+</pre></div>
+</div>
+<p>The first refresh takes the 200 most recently updated threads of each kind per repository; later ones take what changed. Excluded repositories are neither fetched nor shown. The cache is registered as the ir corpus <code class="docutils literal notranslate"><span class="pre">gh_threads</span></code>. Records hold the title, labels and the start of the body, not the comments. A rate limit stops a refresh (run it again later); a single deleted or transferred thread stays cached. <code class="docutils literal notranslate"><span class="pre">--state</span> <span class="pre">closed</span></code> does not include merged pull requests. The cache folder is the <code class="docutils literal notranslate"><span class="pre">threads_dir</span></code> setting.</p>
+</section>
 <section id="settings">
 <h2>Settings<a class="headerlink" href="#settings" title="Link to this heading">#</a></h2>
 <p>Machine-specific choices go in <code class="docutils literal notranslate"><span class="pre">~/.config/ghir/config.json</span></code> (or <code class="docutils literal notranslate"><span class="pre">$GHIR_CONFIG</span></code>):</p>
@@ -402,7 +410,7 @@ ir<span class="w"> </span>find<span class="w"> </span><span class="s2">"audio ta
 </section>
 </section>
 
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-08 09:47 UTC from <a href="https://github.com/i2mint/ghir/commit/c2dac6b22f2c25f891376ec4e1db3f0ffc6bac1c">c2dac6b</a> (main) · ghir 0.0.7 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-08 10:08 UTC from <a href="https://github.com/i2mint/ghir/commit/fa581def654b9ad104f8732144ce9fa8f018d4d9">fa581de</a> (main) · ghir 0.0.8 · <a href="about-this-build.html">about this build</a></p>
 
                 </article>
               
@@ -442,6 +450,7 @@ ir<span class="w"> </span>find<span class="w"> </span><span class="s2">"audio ta
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-four-seams">The four seams</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#issues-pull-requests-and-discussions">Issues, pull requests and discussions</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#settings">Settings</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#using-it-from-ir">Using it from ir</a></li>
 </ul>

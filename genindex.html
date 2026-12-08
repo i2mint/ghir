@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=bbaf98b3"></script>
+    <script src="_static/documentation_options.js?v=53b53b71"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.7" />
+  <meta name="docsearch:version" content="0.0.8" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -674,7 +674,8 @@ window.runMermaid = runMermaid;</script>
 <h1 id="index">Index</h1>
 
 <div class="genindex-jumpbox">
- <a href="#D"><strong>D</strong></a>
+ <a href="#C"><strong>C</strong></a>
+ | <a href="#D"><strong>D</strong></a>
  | <a href="#E"><strong>E</strong></a>
  | <a href="#F"><strong>F</strong></a>
  | <a href="#G"><strong>G</strong></a>
@@ -685,15 +686,26 @@ window.runMermaid = runMermaid;</script>
  | <a href="#O"><strong>O</strong></a>
  | <a href="#R"><strong>R</strong></a>
  | <a href="#S"><strong>S</strong></a>
+ | <a href="#T"><strong>T</strong></a>
  | <a href="#U"><strong>U</strong></a>
  
 </div>
+<h2 id="C">C</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="_autosummary/ghir.threads.html#ghir.threads.CONNECTIONS">CONNECTIONS (in module ghir.threads)</a>
+</li>
+  </ul></td>
+</tr></table>
+
 <h2 id="D">D</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="_autosummary/ghir.extract.html#ghir.extract.description">description() (in module ghir.extract)</a>
 </li>
       <li><a href="_autosummary/ghir.extract.html#ghir.extract.description_and_readme">description_and_readme() (in module ghir.extract)</a>
+</li>
+      <li><a href="_autosummary/ghir.threads.html#ghir.threads.DFLT_BODY_CHARS">DFLT_BODY_CHARS (in module ghir.threads)</a>
 </li>
       <li><a href="_autosummary/ghir.config.html#ghir.config.DFLT_CACHE_DIR">DFLT_CACHE_DIR (in module ghir.config)</a>
 </li>
@@ -708,6 +720,8 @@ window.runMermaid = runMermaid;</script>
       <li><a href="_autosummary/ghir.local.html#ghir.local.DFLT_MAX_DEPTH">DFLT_MAX_DEPTH (in module ghir.local)</a>
 </li>
       <li><a href="_autosummary/ghir.extract.html#ghir.extract.DFLT_README_CHARS">DFLT_README_CHARS (in module ghir.extract)</a>
+</li>
+      <li><a href="_autosummary/ghir.threads.html#ghir.threads.DFLT_THREAD_LIMIT">DFLT_THREAD_LIMIT (in module ghir.threads)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -733,12 +747,18 @@ window.runMermaid = runMermaid;</script>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="_autosummary/ghir.fetch.html#ghir.fetch.fetch_location">fetch_location() (in module ghir.fetch)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="_autosummary/ghir.html#ghir.fetch_repos">fetch_repos() (in module ghir)</a>
 
       <ul>
         <li><a href="_autosummary/ghir.fetch.html#ghir.fetch.fetch_repos">(in module ghir.fetch)</a>
+</li>
+      </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="_autosummary/ghir.html#ghir.fetch_threads">fetch_threads() (in module ghir)</a>
+
+      <ul>
+        <li><a href="_autosummary/ghir.threads.html#ghir.threads.fetch_threads">(in module ghir.threads)</a>
 </li>
       </ul></li>
   </ul></td>
@@ -772,8 +792,6 @@ window.runMermaid = runMermaid;</script>
         <li><a href="_autosummary/ghir.config.html#module-ghir.config">module</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li>
     ghir.extract
 
@@ -781,6 +799,8 @@ window.runMermaid = runMermaid;</script>
         <li><a href="_autosummary/ghir.extract.html#module-ghir.extract">module</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li>
     ghir.fetch
 
@@ -800,6 +820,13 @@ window.runMermaid = runMermaid;</script>
 
       <ul>
         <li><a href="_autosummary/ghir.owners.html#module-ghir.owners">module</a>
+</li>
+      </ul></li>
+      <li>
+    ghir.threads
+
+      <ul>
+        <li><a href="_autosummary/ghir.threads.html#module-ghir.threads">module</a>
 </li>
       </ul></li>
       <li><a href="_autosummary/ghir.html#ghir.grep_rank">grep_rank() (in module ghir)</a>
@@ -860,6 +887,8 @@ window.runMermaid = runMermaid;</script>
 </li>
         <li><a href="_autosummary/ghir.owners.html#module-ghir.owners">ghir.owners</a>
 </li>
+        <li><a href="_autosummary/ghir.threads.html#module-ghir.threads">ghir.threads</a>
+</li>
       </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
@@ -896,17 +925,33 @@ window.runMermaid = runMermaid;</script>
       <li><a href="_autosummary/ghir.fetch.html#ghir.fetch.README_NAMES">README_NAMES (in module ghir.fetch)</a>
 </li>
       <li><a href="_autosummary/ghir.html#ghir.records">records() (in module ghir)</a>
+
+      <ul>
+        <li><a href="_autosummary/ghir.threads.html#ghir.threads.records">(in module ghir.threads)</a>
 </li>
+      </ul></li>
       <li><a href="_autosummary/ghir.html#ghir.refresh">refresh() (in module ghir)</a>
 
       <ul>
         <li><a href="_autosummary/ghir.cache.html#ghir.cache.refresh">(in module ghir.cache)</a>
 </li>
       </ul></li>
+      <li><a href="_autosummary/ghir.html#ghir.refresh_threads">refresh_threads() (in module ghir)</a>
+
+      <ul>
+        <li><a href="_autosummary/ghir.threads.html#ghir.threads.refresh_threads">(in module ghir.threads)</a>
+</li>
+      </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="_autosummary/ghir.html#ghir.register_corpus">register_corpus() (in module ghir)</a>
 </li>
+      <li><a href="_autosummary/ghir.html#ghir.register_thread_corpus">register_thread_corpus() (in module ghir)</a>
+
+      <ul>
+        <li><a href="_autosummary/ghir.threads.html#ghir.threads.register_thread_corpus">(in module ghir.threads)</a>
+</li>
+      </ul></li>
       <li><a href="_autosummary/ghir.html#ghir.repo_store">repo_store() (in module ghir)</a>
 
       <ul>
@@ -925,6 +970,12 @@ window.runMermaid = runMermaid;</script>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="_autosummary/ghir.search.html#ghir.search">search() (in module ghir)</a>
 </li>
+      <li><a href="_autosummary/ghir.html#ghir.search_threads">search_threads() (in module ghir)</a>
+
+      <ul>
+        <li><a href="_autosummary/ghir.threads.html#ghir.threads.search_threads">(in module ghir.threads)</a>
+</li>
+      </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="_autosummary/ghir.html#ghir.settings">settings() (in module ghir)</a>
@@ -933,6 +984,32 @@ window.runMermaid = runMermaid;</script>
         <li><a href="_autosummary/ghir.config.html#ghir.config.settings">(in module ghir.config)</a>
 </li>
       </ul></li>
+  </ul></td>
+</tr></table>
+
+<h2 id="T">T</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="_autosummary/ghir.threads.html#ghir.threads.thread_key">thread_key() (in module ghir.threads)</a>
+</li>
+      <li><a href="_autosummary/ghir.threads.html#ghir.threads.THREAD_KEYS">THREAD_KEYS (in module ghir.threads)</a>
+</li>
+      <li><a href="_autosummary/ghir.html#ghir.thread_records">thread_records() (in module ghir)</a>
+
+      <ul>
+        <li><a href="_autosummary/ghir.threads.html#ghir.threads.thread_records">(in module ghir.threads)</a>
+</li>
+      </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="_autosummary/ghir.html#ghir.thread_store">thread_store() (in module ghir)</a>
+
+      <ul>
+        <li><a href="_autosummary/ghir.threads.html#ghir.threads.thread_store">(in module ghir.threads)</a>
+</li>
+      </ul></li>
+      <li><a href="_autosummary/ghir.threads.html#ghir.threads.title_and_body">title_and_body() (in module ghir.threads)</a>
+</li>
   </ul></td>
 </tr></table>
 

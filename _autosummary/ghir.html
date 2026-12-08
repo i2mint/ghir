@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=bbaf98b3"></script>
+    <script src="../_static/documentation_options.js?v=53b53b71"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.7" />
+  <meta name="docsearch:version" content="0.0.8" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -313,6 +313,7 @@
 <li class="toctree-l2"><a class="reference internal" href="ghir.fetch.html">ghir.fetch</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ghir.local.html">ghir.local</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ghir.owners.html">ghir.owners</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ghir.threads.html">ghir.threads</a></li>
 </ul>
 </details></li>
 </ul>
@@ -388,6 +389,7 @@ description + topics + README head (<a class="reference internal" href="ghir.ext
 <li><p><strong>cache</strong> (<code class="docutils literal notranslate"><span class="pre">store=</span></code>): a <code class="docutils literal notranslate"><span class="pre">MutableMapping</span></code>; <a class="reference internal" href="#ghir.refresh" title="ghir.refresh"><code class="xref py py-func docutils literal notranslate"><span class="pre">refresh()</span></code></a> merges into it,
 <a class="reference internal" href="ghir.search.html#ghir.search" title="ghir.search"><code class="xref py py-func docutils literal notranslate"><span class="pre">search()</span></code></a> only reads it (offline).</p></li>
 </ul>
+<p>Issues, pull requests and discussions are a second corpus (<a class="reference internal" href="ghir.threads.html#module-ghir.threads" title="ghir.threads"><code class="xref py py-mod docutils literal notranslate"><span class="pre">ghir.threads</span></code></a>).</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">ghir</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">ghir</span><span class="o">.</span><span class="n">refresh</span><span class="p">()</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">hit</span> <span class="ow">in</span> <span class="n">ghir</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="s2">"flashcards spaced repetition"</span><span class="p">):</span>
@@ -400,29 +402,47 @@ description + topics + README head (<a class="reference internal" href="ghir.ext
 <tr class="row-odd"><td><p><a class="reference internal" href="#ghir.fetch_repos" title="ghir.fetch_repos"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fetch_repos</span></code></a>(locations, *[, exclude, ...])</p></td>
 <td><p>Yield repo records over all <code class="docutils literal notranslate"><span class="pre">locations</span></code>, skipping excluded repos.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ghir.grep_rank" title="ghir.grep_rank"><code class="xref py py-obj docutils literal notranslate"><span class="pre">grep_rank</span></code></a>(query, docs, *[, k])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ghir.fetch_threads" title="ghir.fetch_threads"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fetch_threads</span></code></a>(repo, kind, *[, since, limit, ...])</p></td>
+<td><p>Yield the threads of one <code class="docutils literal notranslate"><span class="pre">kind</span></code> of <code class="docutils literal notranslate"><span class="pre">repo</span></code>, most recently updated first.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ghir.grep_rank" title="ghir.grep_rank"><code class="xref py py-obj docutils literal notranslate"><span class="pre">grep_rank</span></code></a>(query, docs, *[, k])</p></td>
 <td><p>Fraction of query terms (as word prefixes) found in each repo's text.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ghir.ir_rank" title="ghir.ir_rank"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ir_rank</span></code></a>(query, docs, *[, k, mode, embedder, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ghir.ir_rank" title="ghir.ir_rank"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ir_rank</span></code></a>(query, docs, *[, k, mode, embedder, ...])</p></td>
 <td><p>Rank with <code class="docutils literal notranslate"><span class="pre">ir</span></code>: build (incrementally) then <code class="docutils literal notranslate"><span class="pre">ir.search</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ghir.local_clones" title="ghir.local_clones"><code class="xref py py-obj docutils literal notranslate"><span class="pre">local_clones</span></code></a>(roots, *[, max_depth])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ghir.local_clones" title="ghir.local_clones"><code class="xref py py-obj docutils literal notranslate"><span class="pre">local_clones</span></code></a>(roots, *[, max_depth])</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">{&quot;owner/name&quot;</span> <span class="pre">(lowercased):</span> <span class="pre">path}</span></code> for git checkouts under <code class="docutils literal notranslate"><span class="pre">roots</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ghir.records" title="ghir.records"><code class="xref py py-obj docutils literal notranslate"><span class="pre">records</span></code></a>()</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ghir.records" title="ghir.records"><code class="xref py py-obj docutils literal notranslate"><span class="pre">records</span></code></a>()</p></td>
 <td><p>The default records, as a zero-argument fetcher for ir's registry.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ghir.refresh" title="ghir.refresh"><code class="xref py py-obj docutils literal notranslate"><span class="pre">refresh</span></code></a>([locations, store, exclude, fetch])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ghir.refresh" title="ghir.refresh"><code class="xref py py-obj docutils literal notranslate"><span class="pre">refresh</span></code></a>([locations, store, exclude, fetch])</p></td>
 <td><p>Fetch the repos of <code class="docutils literal notranslate"><span class="pre">locations</span></code> and merge them into the cache.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#ghir.refresh_threads" title="ghir.refresh_threads"><code class="xref py py-obj docutils literal notranslate"><span class="pre">refresh_threads</span></code></a>([repos, store, repo_cache, ...])</p></td>
+<td><p>Merge the new and changed threads of <code class="docutils literal notranslate"><span class="pre">repos</span></code> into the thread cache.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#ghir.register_corpus" title="ghir.register_corpus"><code class="xref py py-obj docutils literal notranslate"><span class="pre">register_corpus</span></code></a>([name])</p></td>
 <td><p>Register the cache as an ir corpus, so <code class="docutils literal notranslate"><span class="pre">ir</span> <span class="pre">discover</span> <span class="pre">&lt;name&gt;</span> <span class="pre">...</span></code> works.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ghir.repo_store" title="ghir.repo_store"><code class="xref py py-obj docutils literal notranslate"><span class="pre">repo_store</span></code></a>([cache_dir])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ghir.register_thread_corpus" title="ghir.register_thread_corpus"><code class="xref py py-obj docutils literal notranslate"><span class="pre">register_thread_corpus</span></code></a>([name])</p></td>
+<td><p>Register the thread cache as an ir corpus beside the repo one.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ghir.repo_store" title="ghir.repo_store"><code class="xref py py-obj docutils literal notranslate"><span class="pre">repo_store</span></code></a>([cache_dir])</p></td>
 <td><p>The default cache: <code class="docutils literal notranslate"><span class="pre">{&quot;owner/name&quot;:</span> <span class="pre">record}</span></code> over JSON files.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#ghir.search_threads" title="ghir.search_threads"><code class="xref py py-obj docutils literal notranslate"><span class="pre">search_threads</span></code></a>(query, *[, k, rank, store, ...])</p></td>
+<td><p>The cached threads that best match <code class="docutils literal notranslate"><span class="pre">query</span></code>, each with its <code class="docutils literal notranslate"><span class="pre">score</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#ghir.settings" title="ghir.settings"><code class="xref py py-obj docutils literal notranslate"><span class="pre">settings</span></code></a>([path])</p></td>
 <td><p>The effective settings: defaults, then the config file, then <code class="docutils literal notranslate"><span class="pre">overrides</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#ghir.thread_records" title="ghir.thread_records"><code class="xref py py-obj docutils literal notranslate"><span class="pre">thread_records</span></code></a>([store, extract, state, kinds])</p></td>
+<td><p>Cached threads as ir records, excluded repositories left out.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ghir.thread_store" title="ghir.thread_store"><code class="xref py py-obj docutils literal notranslate"><span class="pre">thread_store</span></code></a>([threads_dir])</p></td>
+<td><p>The default thread cache: JSON files, in the <code class="docutils literal notranslate"><span class="pre">threads_dir</span></code> setting.</p></td>
 </tr>
 </tbody>
 </table>
@@ -461,6 +481,19 @@ being queried at all, so nothing of it is fetched.</p>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="ghir.fetch_threads">
+<span class="sig-prename descclassname"><span class="pre">ghir.</span></span><span class="sig-name descname"><span class="pre">fetch_threads</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">repo</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kind</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">since</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">limit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">200</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">graphql</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">gh_graphql&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">page_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">25</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">body_chars</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">4000</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/ghir/threads.html#fetch_threads"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ghir.fetch_threads" title="Link to this definition">#</a></dt>
+<dd><p>Yield the threads of one <code class="docutils literal notranslate"><span class="pre">kind</span></code> of <code class="docutils literal notranslate"><span class="pre">repo</span></code>, most recently updated first.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">since</span></code> (an <code class="docutils literal notranslate"><span class="pre">updated_at</span></code> value) it stops at older threads and ignores
+<code class="docutils literal notranslate"><span class="pre">limit</span></code>, so that nothing between <code class="docutils literal notranslate"><span class="pre">since</span></code> and now is skipped.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Iterator</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="ghir.grep_rank">
 <span class="sig-prename descclassname"><span class="pre">ghir.</span></span><span class="sig-name descname"><span class="pre">grep_rank</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">query</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">docs</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">k</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">_</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/ghir/search.html#grep_rank"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ghir.grep_rank" title="Link to this definition">#</a></dt>
 <dd><p>Fraction of query terms (as word prefixes) found in each repo’s text.</p>
@@ -479,7 +512,7 @@ being queried at all, so nothing of it is fetched.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="ghir.ir_rank">
-<span class="sig-prename descclassname"><span class="pre">ghir.</span></span><span class="sig-name descname"><span class="pre">ir_rank</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">query</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">docs</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">k</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">corpus_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'hybrid'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">embedder</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'default'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ir_store</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">search_kw</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/ghir/search.html#ir_rank"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ghir.ir_rank" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">ghir.</span></span><span class="sig-name descname"><span class="pre">ir_rank</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">query</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">docs</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">k</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">corpus_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'hybrid'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">embedder</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'default'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ir_store</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">metadata_keys</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">('owner',</span> <span class="pre">'language',</span> <span class="pre">'is_fork',</span> <span class="pre">'is_archived',</span> <span class="pre">'is_private',</span> <span class="pre">'url',</span> <span class="pre">'description',</span> <span class="pre">'local_path')</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">search_kw</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/ghir/search.html#ir_rank"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ghir.ir_rank" title="Link to this definition">#</a></dt>
 <dd><p>Rank with <code class="docutils literal notranslate"><span class="pre">ir</span></code>: build (incrementally) then <code class="docutils literal notranslate"><span class="pre">ir.search</span></code>.</p>
 <p><code class="docutils literal notranslate"><span class="pre">docs</span></code> maps repo id to an ir record (<code class="docutils literal notranslate"><span class="pre">{&quot;id&quot;,</span> <span class="pre">&quot;text&quot;,</span> <span class="pre">...metadata}</span></code>).
 <code class="docutils literal notranslate"><span class="pre">ir_store</span></code> is the ir <code class="docutils literal notranslate"><span class="pre">CorpusStore</span></code> (default: ir’s local store, named
@@ -533,9 +566,37 @@ because they are now excluded (by <code class="docutils literal notranslate"><sp
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="ghir.refresh_threads">
+<span class="sig-prename descclassname"><span class="pre">ghir.</span></span><span class="sig-name descname"><span class="pre">refresh_threads</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">repos</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">store</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">repo_cache</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kinds</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">('issue'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">'pr'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">'discussion')</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">exclude</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fetch</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">fetch_threads&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">on_error</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">**fetch_kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/ghir/threads.html#refresh_threads"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ghir.refresh_threads" title="Link to this definition">#</a></dt>
+<dd><p>Merge the new and changed threads of <code class="docutils literal notranslate"><span class="pre">repos</span></code> into the thread cache.</p>
+<p><code class="docutils literal notranslate"><span class="pre">repos</span></code> defaults to every repository in the repo cache; <code class="docutils literal notranslate"><span class="pre">exclude</span></code>, when
+given, replaces the configured list. Returns <code class="docutils literal notranslate"><span class="pre">{&quot;repos&quot;,</span> <span class="pre">&quot;fetched&quot;,</span> <span class="pre">&quot;purged&quot;,</span>
+<span class="pre">&quot;failed&quot;,</span> <span class="pre">&quot;stopped&quot;}</span></code>. A repository that fails is listed in <code class="docutils literal notranslate"><span class="pre">failed</span></code> and keeps
+what it had, unless GitHub no longer knows it, in which case its threads are
+purged. A rate limit stops the run and is reported in <code class="docutils literal notranslate"><span class="pre">stopped</span></code>. A single
+deleted or transferred thread stays cached until its repository is purged.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="ghir.register_corpus">
 <span class="sig-prename descclassname"><span class="pre">ghir.</span></span><span class="sig-name descname"><span class="pre">register_corpus</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/ghir/search.html#register_corpus"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ghir.register_corpus" title="Link to this definition">#</a></dt>
 <dd><p>Register the cache as an ir corpus, so <code class="docutils literal notranslate"><span class="pre">ir</span> <span class="pre">discover</span> <span class="pre">&lt;name&gt;</span> <span class="pre">...</span></code> works.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ghir.register_thread_corpus">
+<span class="sig-prename descclassname"><span class="pre">ghir.</span></span><span class="sig-name descname"><span class="pre">register_thread_corpus</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'gh_threads'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/ghir/threads.html#register_thread_corpus"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ghir.register_thread_corpus" title="Link to this definition">#</a></dt>
+<dd><p>Register the thread cache as an ir corpus beside the repo one.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a></span></p>
@@ -555,6 +616,17 @@ because they are now excluded (by <code class="docutils literal notranslate"><sp
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="ghir.search_threads">
+<span class="sig-prename descclassname"><span class="pre">ghir.</span></span><span class="sig-name descname"><span class="pre">search_threads</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">query</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rank</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'ir'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">store</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">extract</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">title_and_body&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">state</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kinds</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">**rank_kw</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/ghir/threads.html#search_threads"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ghir.search_threads" title="Link to this definition">#</a></dt>
+<dd><p>The cached threads that best match <code class="docutils literal notranslate"><span class="pre">query</span></code>, each with its <code class="docutils literal notranslate"><span class="pre">score</span></code>. Offline.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="ghir.settings">
 <span class="sig-prename descclassname"><span class="pre">ghir.</span></span><span class="sig-name descname"><span class="pre">settings</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">overrides</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/ghir/config.html#settings"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ghir.settings" title="Link to this definition">#</a></dt>
 <dd><p>The effective settings: defaults, then the config file, then <code class="docutils literal notranslate"><span class="pre">overrides</span></code>.</p>
@@ -566,6 +638,30 @@ because they are now excluded (by <code class="docutils literal notranslate"><sp
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ghir.thread_records">
+<span class="sig-prename descclassname"><span class="pre">ghir.</span></span><span class="sig-name descname"><span class="pre">thread_records</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">store</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">extract</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">title_and_body&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">state</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kinds</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/ghir/threads.html#thread_records"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ghir.thread_records" title="Link to this definition">#</a></dt>
+<dd><p>Cached threads as ir records, excluded repositories left out.</p>
+<p><code class="docutils literal notranslate"><span class="pre">state</span></code> is <code class="docutils literal notranslate"><span class="pre">&quot;open&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;closed&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;merged&quot;</span></code>; <code class="docutils literal notranslate"><span class="pre">kinds</span></code> narrows to some
+of <code class="docutils literal notranslate"><span class="pre">&quot;issue&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;pr&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;discussion&quot;</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ghir.thread_store">
+<span class="sig-prename descclassname"><span class="pre">ghir.</span></span><span class="sig-name descname"><span class="pre">thread_store</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">threads_dir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/ghir/threads.html#thread_store"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ghir.thread_store" title="Link to this definition">#</a></dt>
+<dd><p>The default thread cache: JSON files, in the <code class="docutils literal notranslate"><span class="pre">threads_dir</span></code> setting.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.MutableMapping" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">MutableMapping</span></code></a></span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -593,6 +689,9 @@ because they are now excluded (by <code class="docutils literal notranslate"><sp
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="ghir.owners.html#module-ghir.owners" title="ghir.owners"><code class="xref py py-obj docutils literal notranslate"><span class="pre">owners</span></code></a></p></td>
 <td><p>Owner logins -&gt; repo records, stdlib only (no <code class="docutils literal notranslate"><span class="pre">ir</span></code>, no <code class="docutils literal notranslate"><span class="pre">dol</span></code>).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="ghir.threads.html#module-ghir.threads" title="ghir.threads"><code class="xref py py-obj docutils literal notranslate"><span class="pre">threads</span></code></a></p></td>
+<td><p>Issues, pull requests and discussions of the cached repos, as a second corpus.</p></td>
 </tr>
 </tbody>
 </table>
@@ -648,14 +747,20 @@ because they are now excluded (by <code class="docutils literal notranslate"><sp
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ghir.RepoHit"><code class="docutils literal notranslate"><span class="pre">RepoHit</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ghir.fetch_repos"><code class="docutils literal notranslate"><span class="pre">fetch_repos()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ghir.fetch_threads"><code class="docutils literal notranslate"><span class="pre">fetch_threads()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ghir.grep_rank"><code class="docutils literal notranslate"><span class="pre">grep_rank()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ghir.ir_rank"><code class="docutils literal notranslate"><span class="pre">ir_rank()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ghir.local_clones"><code class="docutils literal notranslate"><span class="pre">local_clones()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ghir.records"><code class="docutils literal notranslate"><span class="pre">records()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ghir.refresh"><code class="docutils literal notranslate"><span class="pre">refresh()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ghir.refresh_threads"><code class="docutils literal notranslate"><span class="pre">refresh_threads()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ghir.register_corpus"><code class="docutils literal notranslate"><span class="pre">register_corpus()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ghir.register_thread_corpus"><code class="docutils literal notranslate"><span class="pre">register_thread_corpus()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ghir.repo_store"><code class="docutils literal notranslate"><span class="pre">repo_store()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ghir.search_threads"><code class="docutils literal notranslate"><span class="pre">search_threads()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ghir.settings"><code class="docutils literal notranslate"><span class="pre">settings()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ghir.thread_records"><code class="docutils literal notranslate"><span class="pre">thread_records()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ghir.thread_store"><code class="docutils literal notranslate"><span class="pre">thread_store()</span></code></a></li>
 </ul>
   </nav></div>
 

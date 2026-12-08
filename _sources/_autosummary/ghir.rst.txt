@@ -9,15 +9,21 @@
    .. autosummary::
    
       fetch_repos
+      fetch_threads
       grep_rank
       ir_rank
       local_clones
       records
       refresh
+      refresh_threads
       register_corpus
+      register_thread_corpus
       repo_store
       search
+      search_threads
       settings
+      thread_records
+      thread_store
    
    .. rubric:: Classes
 
@@ -37,3 +43,4 @@
    fetch
    local
    owners
+   threads

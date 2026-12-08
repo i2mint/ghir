@@ -1,0 +1,29 @@
+ghir.threads
+============
+
+.. automodule:: ghir.threads
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      CONNECTIONS
+      DFLT_THREAD_LIMIT
+      DFLT_BODY_CHARS
+      THREAD_KEYS
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      fetch_threads
+      records
+      refresh_threads
+      register_thread_corpus
+      search_threads
+      thread_key
+      thread_records
+      thread_store
+      title_and_body
+   

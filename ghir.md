@@ -1,4 +1,4 @@
-> built 2026-12-08 09:47 UTC from c2dac6b (main) · ghir 0.0.7. Details: build_info.json
+> built 2026-12-08 10:08 UTC from fa581de (main) · ghir 0.0.8. Details: build_info.json
 
 # index.html.md
 
@@ -42,6 +42,15 @@ ghir.refresh(["i2mint", "search:user:thorwhalen topic:education"])
 for hit in ghir.search("audio tagging", rank="grep", include_forks=False):
     print(hit.id, hit.local_path or hit.url)
 ```
+
+## Issues, pull requests and discussions
+
+```bash
+ghir refresh-threads                      # threads of every cached repo
+ghir search-threads "uploads fail on windows" --state open
+```
+
+The first refresh takes the 200 most recently updated threads of each kind per repository; later ones take what changed. Excluded repositories are neither fetched nor shown. The cache is registered as the ir corpus `gh_threads`. Records hold the title, labels and the start of the body, not the comments. A rate limit stops a refresh (run it again later); a single deleted or transferred thread stays cached. `--state closed` does not include merged pull requests. The cache folder is the `threads_dir` setting.
 
 ## Settings
 
@@ -335,6 +344,8 @@ Four seams, each a keyword argument with a working default:
 - **cache** (`store=`): a `MutableMapping`; [`refresh()`](_autosummary/ghir.html.md#ghir.refresh) merges into it,
   [`search()`](_autosummary/ghir.search.html.md#ghir.search) only reads it (offline).
 
+Issues, pull requests and discussions are a second corpus ([`ghir.threads`](_autosummary/ghir.threads.html.md#module-ghir.threads)).
+
 ```pycon
 >>> import ghir
 >>> ghir.refresh()
@@ -346,15 +357,21 @@ Four seams, each a keyword argument with a working default:
 
 | [`fetch_repos`](_autosummary/ghir.html.md#ghir.fetch_repos)(locations, \*[, exclude, ...])                    | Yield repo records over all `locations`, skipping excluded repos.             |
 |----------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------|
+| [`fetch_threads`](_autosummary/ghir.html.md#ghir.fetch_threads)(repo, kind, \*[, since, limit, ...])            | Yield the threads of one `kind` of `repo`, most recently updated first.       |
 | [`grep_rank`](_autosummary/ghir.html.md#ghir.grep_rank)(query, docs, \*[, k])                               | Fraction of query terms (as word prefixes) found in each repo's text.         |
 | [`ir_rank`](_autosummary/ghir.html.md#ghir.ir_rank)(query, docs, \*[, k, mode, embedder, ...])            | Rank with `ir`: build (incrementally) then `ir.search`.                       |
 | [`local_clones`](_autosummary/ghir.html.md#ghir.local_clones)(roots, \*[, max_depth])                          | `{"owner/name" (lowercased): path}` for git checkouts under `roots`.          |
 | [`records`](_autosummary/ghir.html.md#ghir.records)()                                                     | The default records, as a zero-argument fetcher for ir's registry.            |
 | [`refresh`](_autosummary/ghir.html.md#ghir.refresh)([locations, store, exclude, fetch])                   | Fetch the repos of `locations` and merge them into the cache.                 |
+| [`refresh_threads`](_autosummary/ghir.html.md#ghir.refresh_threads)([repos, store, repo_cache, ...])              | Merge the new and changed threads of `repos` into the thread cache.           |
 | [`register_corpus`](_autosummary/ghir.html.md#ghir.register_corpus)([name])                                       | Register the cache as an ir corpus, so `ir discover <name> ...` works.        |
+| [`register_thread_corpus`](_autosummary/ghir.html.md#ghir.register_thread_corpus)([name])                                | Register the thread cache as an ir corpus beside the repo one.                |
 | [`repo_store`](_autosummary/ghir.html.md#ghir.repo_store)([cache_dir])                                       | The default cache: `{"owner/name": record}` over JSON files.                  |
 | [`search`](_autosummary/ghir.search.html.md#ghir.search)(query, \*[, k, rank, extract, store, ...]) | Rank cached repos for `query`; each hit says where it is cloned, if anywhere. |
+| [`search_threads`](_autosummary/ghir.html.md#ghir.search_threads)(query, \*[, k, rank, store, ...])              | The cached threads that best match `query`, each with its `score`.            |
 | [`settings`](_autosummary/ghir.html.md#ghir.settings)([path])                                              | The effective settings: defaults, then the config file, then `overrides`.     |
+| [`thread_records`](_autosummary/ghir.html.md#ghir.thread_records)([store, extract, state, kinds])                | Cached threads as ir records, excluded repositories left out.                 |
+| [`thread_store`](_autosummary/ghir.html.md#ghir.thread_store)([threads_dir])                                   | The default thread cache: JSON files, in the `threads_dir` setting.           |
 
 ### Classes
 
@@ -380,6 +397,16 @@ being queried at all, so nothing of it is fetched.
 * **Return type:**
   [`Iterator`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
+### ghir.fetch_threads(repo, kind, \*, since='', limit=200, graphql=<function gh_graphql>, page_size=25, body_chars=4000)
+
+Yield the threads of one `kind` of `repo`, most recently updated first.
+
+With `since` (an `updated_at` value) it stops at older threads and ignores
+`limit`, so that nothing between `since` and now is skipped.
+
+* **Return type:**
+  [`Iterator`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
+
 ### ghir.grep_rank(query, docs, , k=20, \*\*\_)
 
 Fraction of query terms (as word prefixes) found in each repo’s text.
@@ -394,7 +421,7 @@ Fraction of query terms (as word prefixes) found in each repo’s text.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`float`](https://docs.python.org/3/builtins/functions.html#float)]]
 
-### ghir.ir_rank(query, docs, , k=20, corpus_name, mode='hybrid', embedder='default', ir_store=None, \*\*search_kw)
+### ghir.ir_rank(query, docs, , k=20, corpus_name, mode='hybrid', embedder='default', ir_store=None, metadata_keys=('owner', 'language', 'is_fork', 'is_archived', 'is_private', 'url', 'description', 'local_path'), \*\*search_kw)
 
 Rank with `ir`: build (incrementally) then `ir.search`.
 
@@ -437,9 +464,30 @@ because they are now excluded (by `exclude` or `local_exclude`).
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
+### ghir.refresh_threads(repos=None, \*, store=None, repo_cache=None, kinds=('issue', 'pr', 'discussion'), exclude=None, fetch=<function fetch_threads>, on_error=None, \*\*fetch_kwargs)
+
+Merge the new and changed threads of `repos` into the thread cache.
+
+`repos` defaults to every repository in the repo cache; `exclude`, when
+given, replaces the configured list. Returns `{"repos", "fetched", "purged",
+"failed", "stopped"}`. A repository that fails is listed in `failed` and keeps
+what it had, unless GitHub no longer knows it, in which case its threads are
+purged. A rate limit stops the run and is reported in `stopped`. A single
+deleted or transferred thread stays cached until its repository is purged.
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
 ### ghir.register_corpus(name=None)
 
 Register the cache as an ir corpus, so `ir discover <name> ...` works.
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+### ghir.register_thread_corpus(name='gh_threads')
+
+Register the thread cache as an ir corpus beside the repo one.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
@@ -460,6 +508,13 @@ Offline: reads the cache filled by [`ghir.cache.refresh()`](_autosummary/ghir.ca
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`RepoHit`](_autosummary/ghir.html.md#ghir.RepoHit)]
 
+### ghir.search_threads(query, \*, k=20, rank='ir', store=None, extract=<function title_and_body>, state=None, kinds=None, \*\*rank_kw)
+
+The cached threads that best match `query`, each with its `score`. Offline.
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
+
 ### ghir.settings(path=None, \*\*overrides)
 
 The effective settings: defaults, then the config file, then `overrides`.
@@ -473,15 +528,33 @@ The effective settings: defaults, then the config file, then `overrides`.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
+### ghir.thread_records(store=None, \*, extract=<function title_and_body>, state=None, kinds=None)
+
+Cached threads as ir records, excluded repositories left out.
+
+`state` is `"open"`, `"closed"` or `"merged"`; `kinds` narrows to some
+of `"issue"`, `"pr"`, `"discussion"`.
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
+
+### ghir.thread_store(threads_dir=None)
+
+The default thread cache: JSON files, in the `threads_dir` setting.
+
+* **Return type:**
+  [`MutableMapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.MutableMapping)
+
 ### Modules
 
-| [`cache`](_autosummary/ghir.cache.html.md#module-ghir.cache)     | The repo-record cache: a `MutableMapping` from `owner/name` to a record.   |
-|------------------------------------------------------------------------------|----------------------------------------------------------------------------|
-| [`config`](_autosummary/ghir.config.html.md#module-ghir.config)   | Settings for ghir: where the cache lives and which repos are in scope.     |
-| [`extract`](_autosummary/ghir.extract.html.md#module-ghir.extract) | Extraction: what text each cached repo contributes to the search.          |
-| [`fetch`](_autosummary/ghir.fetch.html.md#module-ghir.fetch)     | Fetching repo records from GitHub, through the `gh` CLI's GraphQL access.  |
-| [`local`](_autosummary/ghir.local.html.md#module-ghir.local)     | Which GitHub repos are cloned on this machine, and where.                  |
-| [`owners`](_autosummary/ghir.owners.html.md#module-ghir.owners)   | Owner logins -> repo records, stdlib only (no `ir`, no `dol`).             |
+| [`cache`](_autosummary/ghir.cache.html.md#module-ghir.cache)     | The repo-record cache: a `MutableMapping` from `owner/name` to a record.       |
+|------------------------------------------------------------------------------|--------------------------------------------------------------------------------|
+| [`config`](_autosummary/ghir.config.html.md#module-ghir.config)   | Settings for ghir: where the cache lives and which repos are in scope.         |
+| [`extract`](_autosummary/ghir.extract.html.md#module-ghir.extract) | Extraction: what text each cached repo contributes to the search.              |
+| [`fetch`](_autosummary/ghir.fetch.html.md#module-ghir.fetch)     | Fetching repo records from GitHub, through the `gh` CLI's GraphQL access.      |
+| [`local`](_autosummary/ghir.local.html.md#module-ghir.local)     | Which GitHub repos are cloned on this machine, and where.                      |
+| [`owners`](_autosummary/ghir.owners.html.md#module-ghir.owners)   | Owner logins -> repo records, stdlib only (no `ir`, no `dol`).                 |
+| [`threads`](_autosummary/ghir.threads.html.md#module-ghir.threads) | Issues, pull requests and discussions of the cached repos, as a second corpus. |
 
 
 # _autosummary/ghir.local.html.md
@@ -709,24 +782,156 @@ Offline: reads the cache filled by [`ghir.cache.refresh()`](_autosummary/ghir.ca
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`RepoHit`](_autosummary/ghir.html.md#ghir.RepoHit)]
 
 
+# _autosummary/ghir.threads.html.md
+
+# ghir.threads
+
+Issues, pull requests and discussions of the cached repos, as a second corpus.
+
+[`refresh_threads()`](_autosummary/ghir.threads.html.md#ghir.threads.refresh_threads) fetches the threads of the repositories already in the repo
+cache and merges them into a thread cache; [`search_threads()`](_autosummary/ghir.threads.html.md#ghir.threads.search_threads) ranks that cache
+offline. The seams are those of the repo corpus: `graphql=` (transport),
+`extract=` (what text a thread contributes), `store=` (the cache) and `rank=`.
+
+A refresh is incremental per repository and kind: it asks for threads newest first
+and stops at the newest one already cached. The first fetch of a repository takes at
+most `limit` threads of each kind; later ones take everything that changed.
+
+```pycon
+>>> thread_key("acme/cards#12")
+'acme/cards/12'
+```
+
+### Module Attributes
+
+| [`CONNECTIONS`](_autosummary/ghir.threads.html.md#ghir.threads.CONNECTIONS)       | kind -> the `Repository` connection that lists it.                    |
+|--------------------------------------------------------------------|-----------------------------------------------------------------------|
+| [`DFLT_THREAD_LIMIT`](_autosummary/ghir.threads.html.md#ghir.threads.DFLT_THREAD_LIMIT) | Threads of one kind taken from a repository that has none cached yet. |
+| [`DFLT_BODY_CHARS`](_autosummary/ghir.threads.html.md#ghir.threads.DFLT_BODY_CHARS)   | Characters of a thread's body kept in its record.                     |
+| [`THREAD_KEYS`](_autosummary/ghir.threads.html.md#ghir.threads.THREAD_KEYS)       | Record fields an ir result can filter on or show.                     |
+
+### Functions
+
+| [`fetch_threads`](_autosummary/ghir.threads.html.md#ghir.threads.fetch_threads)(repo, kind, \*[, since, limit, ...])   | Yield the threads of one `kind` of `repo`, most recently updated first.   |
+|-------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------|
+| [`records`](_autosummary/ghir.threads.html.md#ghir.threads.records)()                                            | Zero-argument fetcher for ir's registry (`ghir.threads:records`).         |
+| [`refresh_threads`](_autosummary/ghir.threads.html.md#ghir.threads.refresh_threads)([repos, store, repo_cache, ...])     | Merge the new and changed threads of `repos` into the thread cache.       |
+| [`register_thread_corpus`](_autosummary/ghir.threads.html.md#ghir.threads.register_thread_corpus)([name])                       | Register the thread cache as an ir corpus beside the repo one.            |
+| [`search_threads`](_autosummary/ghir.threads.html.md#ghir.threads.search_threads)(query, \*[, k, rank, store, ...])     | The cached threads that best match `query`, each with its `score`.        |
+| [`thread_key`](_autosummary/ghir.threads.html.md#ghir.threads.thread_key)(thread_id)                                | The cache key of a thread id: `owner/name#7` -> `owner/name/7`.           |
+| [`thread_records`](_autosummary/ghir.threads.html.md#ghir.threads.thread_records)([store, extract, state, kinds])       | Cached threads as ir records, excluded repositories left out.             |
+| [`thread_store`](_autosummary/ghir.threads.html.md#ghir.threads.thread_store)([threads_dir])                          | The default thread cache: JSON files, in the `threads_dir` setting.       |
+| [`title_and_body`](_autosummary/ghir.threads.html.md#ghir.threads.title_and_body)(rec)                                  | Title, labels and the start of the body (the default thread extractor).   |
+
+### ghir.threads.CONNECTIONS *= {'discussion': 'discussions', 'issue': 'issues', 'pr': 'pullRequests'}*
+
+kind -> the `Repository` connection that lists it.
+
+### ghir.threads.DFLT_BODY_CHARS *= 4000*
+
+Characters of a thread’s body kept in its record.
+
+### ghir.threads.DFLT_THREAD_LIMIT *= 200*
+
+Threads of one kind taken from a repository that has none cached yet.
+
+### ghir.threads.THREAD_KEYS *= ('owner', 'repo', 'kind', 'state', 'url', 'description', 'updated_at')*
+
+Record fields an ir result can filter on or show.
+
+### ghir.threads.fetch_threads(repo, kind, \*, since='', limit=200, graphql=<function gh_graphql>, page_size=25, body_chars=4000)
+
+Yield the threads of one `kind` of `repo`, most recently updated first.
+
+With `since` (an `updated_at` value) it stops at older threads and ignores
+`limit`, so that nothing between `since` and now is skipped.
+
+* **Return type:**
+  [`Iterator`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
+
+### ghir.threads.records()
+
+Zero-argument fetcher for ir’s registry (`ghir.threads:records`).
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
+
+### ghir.threads.refresh_threads(repos=None, \*, store=None, repo_cache=None, kinds=('issue', 'pr', 'discussion'), exclude=None, fetch=<function fetch_threads>, on_error=None, \*\*fetch_kwargs)
+
+Merge the new and changed threads of `repos` into the thread cache.
+
+`repos` defaults to every repository in the repo cache; `exclude`, when
+given, replaces the configured list. Returns `{"repos", "fetched", "purged",
+"failed", "stopped"}`. A repository that fails is listed in `failed` and keeps
+what it had, unless GitHub no longer knows it, in which case its threads are
+purged. A rate limit stops the run and is reported in `stopped`. A single
+deleted or transferred thread stays cached until its repository is purged.
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+### ghir.threads.register_thread_corpus(name='gh_threads')
+
+Register the thread cache as an ir corpus beside the repo one.
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+### ghir.threads.search_threads(query, \*, k=20, rank='ir', store=None, extract=<function title_and_body>, state=None, kinds=None, \*\*rank_kw)
+
+The cached threads that best match `query`, each with its `score`. Offline.
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
+
+### ghir.threads.thread_key(thread_id)
+
+The cache key of a thread id: `owner/name#7` -> `owner/name/7`.
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
+### ghir.threads.thread_records(store=None, \*, extract=<function title_and_body>, state=None, kinds=None)
+
+Cached threads as ir records, excluded repositories left out.
+
+`state` is `"open"`, `"closed"` or `"merged"`; `kinds` narrows to some
+of `"issue"`, `"pr"`, `"discussion"`.
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
+
+### ghir.threads.thread_store(threads_dir=None)
+
+The default thread cache: JSON files, in the `threads_dir` setting.
+
+* **Return type:**
+  [`MutableMapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.MutableMapping)
+
+### ghir.threads.title_and_body(rec)
+
+Title, labels and the start of the body (the default thread extractor).
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
+
 # about-this-build.html.md
 
 <!-- generated by epythet -->
 
 # About this build
 
-This documentation was built on **2026-12-08 09:47 UTC** from commit <a href="https://github.com/i2mint/ghir/commit/c2dac6b22f2c25f891376ec4e1db3f0ffc6bac1c"><code>c2dac6b</code></a> on branch <code>main</code>, for **ghir 0.0.7** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-08 10:08 UTC** from commit <a href="https://github.com/i2mint/ghir/commit/fa581def654b9ad104f8732144ce9fa8f018d4d9"><code>fa581de</code></a> on branch <code>main</code>, for **ghir 0.0.8** (from <code>pyproject.toml</code>).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.7) is behind the latest release on PyPI (0.0.8): `pip install ghir` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                                                                                                                                    |
 |---------------------|----------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/i2mint/ghir/commit/c2dac6b22f2c25f891376ec4e1db3f0ffc6bac1c"><code>c2dac6b22f2c25f891376ec4e1db3f0ffc6bac1c</code></a> |
+| Commit              | <a href="https://github.com/i2mint/ghir/commit/fa581def654b9ad104f8732144ce9fa8f018d4d9"><code>fa581def654b9ad104f8732144ce9fa8f018d4d9</code></a> |
 | Branch              | <code>main</code>                                                                                                                                  |
 | Tags at this commit | none                                                                                                                                               |
 | Working tree        | clean                                                                                                                                              |
@@ -737,9 +942,9 @@ The documentation and the package may be misaligned:
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>i2mint/ghir</code>                                                                   |
-| Run          | <a href="https://github.com/i2mint/ghir/actions/runs/48032684946">48032684946</a>          |
+| Run          | <a href="https://github.com/i2mint/ghir/actions/runs/48036294181">48036294181</a>          |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>c2dac6b22f2c25f891376ec4e1db3f0ffc6bac1c</code> (in the history of the built commit) |
+| Event commit | <code>fa581def654b9ad104f8732144ce9fa8f018d4d9</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -764,13 +969,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/ghir/0.0.8/">0.0.8</a>, newer than the documented version (0.0.7).
+Latest release: <a href="https://pypi.org/project/ghir/0.0.8/">0.0.8</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/ghir && cd ghir
-git checkout c2dac6b22f2c25f891376ec4e1db3f0ffc6bac1c
+git checkout fa581def654b9ad104f8732144ce9fa8f018d4d9
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
