@@ -6,6 +6,8 @@
     ghir refresh i2mint "search:user:thorwhalen topic:education"
     ghir search "flashcards spaced repetition"    # offline
     ghir search "audio tagging" --rank grep --local-only
+    ghir refresh-threads                          # issues, PRs, discussions
+    ghir search-threads "uploads fail on windows" --state open
 """
 
 from __future__ import annotations
@@ -16,6 +18,12 @@ import sys
 
 from .cache import refresh
 from .search import DFLT_K, rankers, register_corpus, search
+from .threads import (
+    CONNECTIONS,
+    refresh_threads,
+    register_thread_corpus,
+    search_threads,
+)
 
 
 def _print_hits(hits, *, as_json: bool, local_only: bool):
@@ -53,7 +61,38 @@ def main(argv=None):
     s.add_argument("--local-only", action="store_true", help="only cloned repos")
     s.add_argument("--json", action="store_true")
 
+    t = sub.add_parser(
+        "refresh-threads", help="fetch issues, PRs and discussions of cached repos"
+    )
+    t.add_argument("repos", nargs="*", help="owner/name (default: every cached repo)")
+    t.add_argument("--no-register", action="store_true", help="skip ir registration")
+
+    q = sub.add_parser("search-threads", help="rank cached threads (offline)")
+    q.add_argument("query")
+    q.add_argument("-k", type=int, default=DFLT_K)
+    q.add_argument("--rank", choices=sorted(rankers), default="ir")
+    q.add_argument("--state", choices=("open", "closed", "merged"))
+    q.add_argument("--kind", action="append", choices=sorted(CONNECTIONS))
+    q.add_argument("--json", action="store_true")
+
     a = p.parse_args(argv)
+    if a.cmd == "refresh-threads":
+        counts = refresh_threads(a.repos or None)
+        if not a.no_register:
+            register_thread_corpus()
+        print(json.dumps(counts))
+        return 0
+    if a.cmd == "search-threads":
+        hits = search_threads(
+            a.query, k=a.k, rank=a.rank, state=a.state, kinds=a.kind
+        )
+        if a.json:
+            print(json.dumps(hits, indent=2))
+        else:
+            for h in hits:
+                print(f"{h['score']:6.3f}  {h['id']} [{h['kind']} {h['state']}]")
+                print(f"        {h['description']}  {h['url']}")
+        return 0
     if a.cmd == "refresh":
         counts = refresh(a.locations or None)
         if not a.no_register:
