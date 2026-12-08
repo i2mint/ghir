@@ -23,6 +23,7 @@ class FakeGitHub:
     def __init__(self, **connections):
         self.connections = connections
         self.calls = 0
+        self.name = "acme/cards"
 
     def __call__(self, query, variables):
         self.calls += 1
@@ -35,7 +36,8 @@ class FakeGitHub:
         start = int(variables.get("after") or 0)
         page = nodes[start : start + 2]
         info = {"hasNextPage": start + 2 < len(nodes), "endCursor": str(start + 2)}
-        return {"repository": {name: {"pageInfo": info, "nodes": page}}}
+        found = {"nameWithOwner": self.name, name: {"pageInfo": info, "nodes": page}}
+        return {"repository": found}
 
 
 @pytest.fixture(autouse=True)
@@ -103,3 +105,65 @@ def test_kinds_states_and_search():
 
 def test_a_repo_with_discussions_off_yields_nothing():
     assert list(fetch_threads("acme/cards", "discussion", graphql=FakeGitHub())) == []
+
+
+def test_records_follow_github_spelling_and_exclusion_follows_renames():
+    gh = FakeGitHub(issues=[_node(1, "2026-01-01T00:00:00Z")])
+    store = {}
+    refresh_threads(["ACME/Cards"], store=store, graphql=gh)
+    assert list(store) == ["acme/cards/1"]
+
+    gh.name = "secret/cards"  # transferred to an excluded owner
+    counts = refresh_threads(["acme/cards"], store=store, graphql=gh)
+    assert not store and counts["purged"] == 1
+
+
+def test_a_rate_limit_stops_the_run_and_a_gone_repo_is_purged():
+    store, asked = {}, []
+    _refresh(store, FakeGitHub(issues=[_node(1, "2026-01-01T00:00:00Z")]))
+
+    def limited(query, variables):
+        asked.append(variables["name"])
+        raise RuntimeError("API rate limit exceeded")
+
+    counts = refresh_threads(["a/one", "a/two"], store=store, graphql=limited)
+    assert asked == ["one"] and counts["stopped"]
+
+    def gone(query, variables):
+        raise RuntimeError("Could not resolve to a Repository with the name")
+
+    assert _refresh(store, gone)["purged"] == 1 and not store
+
+
+def test_unknown_kinds_and_states_are_refused():
+    for bad in ({"kinds": []}, {"kinds": ["bug"]}, {"state": "OPEN"}):
+        with pytest.raises(ValueError):
+            thread_records({}, **bad)
+
+
+def test_filtered_ir_search_builds_the_one_index_of_every_thread():
+    from ghir import search as search_module
+
+    seen = {}
+
+    def spy(query, docs, *, k, **kw):
+        seen.update(kw, docs=sorted(docs))
+        return [(i, 1.0) for i in docs]
+
+    store = {}
+    _refresh(
+        store,
+        FakeGitHub(
+            issues=[_node(1, "2026-01-01T00:00:00Z")],
+            pullRequests=[_node(2, "2026-01-02T00:00:00Z", state="MERGED")],
+        ),
+    )
+    original = search_module.ir_rank
+    search_module.ir_rank = search_module.rankers["ir"] = spy
+    try:
+        hits = search_threads("x", store=store, state="open")
+    finally:
+        search_module.ir_rank = search_module.rankers["ir"] = original
+    assert seen["corpus_name"] == "gh_threads" and len(seen["docs"]) == 2
+    assert seen["filter"] == {"state": "open"}
+    assert [h["id"] for h in hits] == ["acme/cards#1"]

@@ -45,6 +45,10 @@ THREAD_KEYS = ("owner", "repo", "kind", "state", "url", "description", "updated_
 
 _FIELDS = "number title url body createdAt updatedAt labels(first: 20) { nodes { name } }"
 _STATE_FIELDS = {"issue": "state", "pr": "state", "discussion": "closed"}
+STATES = ("open", "closed", "merged")
+#: In an error message: the whole run should stop, or the repository is gone.
+_RATE_LIMIT = ("rate limit", "RATE_LIMITED", "abuse detection")
+_NOT_FOUND = "Could not resolve to a Repository"
 
 Extractor = Callable[[Mapping[str, Any]], str]
 
@@ -53,6 +57,7 @@ def _query(kind: str) -> str:
     return f"""
 query($owner: String!, $name: String!, $after: String, $n: Int!) {{
   repository(owner: $owner, name: $name) {{
+    nameWithOwner
     {CONNECTIONS[kind]}(first: $n, after: $after,
         orderBy: {{field: UPDATED_AT, direction: DESC}}) {{
       pageInfo {{ hasNextPage endCursor }}
@@ -105,16 +110,19 @@ def fetch_threads(
     after, taken = None, 0
     while True:
         data = _query_page(query, {**variables, "after": after}, graphql)
-        page = ((data or {}).get("repository") or {}).get(CONNECTIONS[kind])
+        found = (data or {}).get("repository") or {}
+        page = found.get(CONNECTIONS[kind])
         if not page:
             return
+        # GitHub's spelling, which follows renames and transfers
+        canonical = found.get("nameWithOwner") or repo
         for node in filter(None, page["nodes"]):
             if since and (node.get("updatedAt") or "") < since:
                 return
             if not since and limit is not None and taken >= limit:
                 return
             taken += 1
-            yield _record(node, repo=repo, kind=kind, body_chars=body_chars)
+            yield _record(node, repo=canonical, kind=kind, body_chars=body_chars)
         if not page["pageInfo"]["hasNextPage"]:
             return
         after = page["pageInfo"]["endCursor"]
@@ -130,10 +138,38 @@ def _repo_of(key: str) -> str:
 
 
 def thread_store(threads_dir: str | Path | None = None) -> MutableMapping:
-    """The default thread cache: JSON files beside (not inside) the repo cache."""
-    if threads_dir is None:
-        threads_dir = Path(_settings()["cache_dir"]).parent / "threads"
-    return repo_store(threads_dir)
+    """The default thread cache: JSON files, in the ``threads_dir`` setting."""
+    return repo_store(threads_dir or _settings()["threads_dir"])
+
+
+def _readable(store: MutableMapping, *, drop: bool = False) -> Iterator[tuple]:
+    """``(key, record)`` pairs, skipping (or dropping) files cut off mid-write."""
+    for key in list(store):
+        try:
+            yield key, store[key]
+        except ValueError:
+            if drop:
+                del store[key]
+
+
+def _drop_repo(store: MutableMapping, repo: str) -> int:
+    keys = [k for k in list(store) if _repo_of(k).lower() == repo.lower()]
+    for key in keys:
+        del store[key]
+    return len(keys)
+
+
+def _checked(kinds: Iterable[str] | None, state: str | None = None) -> tuple:
+    """``kinds`` as a tuple (default all), refusing unknown kinds and states."""
+    if isinstance(kinds, str):
+        kinds = [kinds]
+    kinds = tuple(CONNECTIONS if kinds is None else kinds)
+    unknown = [k for k in kinds if k not in CONNECTIONS]
+    if unknown or not kinds:
+        raise ValueError(f"kinds must be some of {tuple(CONNECTIONS)}, not {kinds}")
+    if state is not None and state not in STATES:
+        raise ValueError(f"state must be one of {STATES}, not {state!r}")
+    return kinds
 
 
 def _excluded(s: Mapping) -> list[str]:
@@ -153,11 +189,15 @@ def refresh_threads(
 ) -> dict:
     """Merge the new and changed threads of ``repos`` into the thread cache.
 
-    ``repos`` defaults to every repository in the repo cache. Returns
-    ``{"repos", "fetched", "purged", "failed"}``; a repository that fails (deleted,
-    rate limit) is listed in ``failed`` and keeps what it had.
+    ``repos`` defaults to every repository in the repo cache; ``exclude``, when
+    given, replaces the configured list. Returns ``{"repos", "fetched", "purged",
+    "failed", "stopped"}``. A repository that fails is listed in ``failed`` and keeps
+    what it had, unless GitHub no longer knows it, in which case its threads are
+    purged. A rate limit stops the run and is reported in ``stopped``. A single
+    deleted or transferred thread stays cached until its repository is purged.
     """
     s = _settings(exclude=exclude)
+    kinds = _checked(kinds)
     store = thread_store() if store is None else store
     if repos is None:
         repos = list(repo_store(s["cache_dir"]) if repo_cache is None else repo_cache)
@@ -167,31 +207,48 @@ def refresh_threads(
         del store[key]
 
     newest: dict[tuple[str, str], str] = {}
-    for rec in store.values():
-        mark = (rec["repo"], rec["kind"])
+    for _, rec in _readable(store, drop=True):
+        mark = (rec["repo"].lower(), rec["kind"])
         newest[mark] = max(newest.get(mark, ""), rec["updated_at"])
 
-    done, fetched, failed = 0, 0, {}
-    kinds = tuple(kinds)
+    done, fetched, failed, stopped = 0, 0, {}, ""
+    gone = len(purged)
     for repo in repos:
+        if stopped:
+            break
         if is_excluded(repo, excluded):
             continue
         done += 1
         for kind in kinds:
             try:
-                new = list(
-                    fetch(repo, kind, since=newest.get((repo, kind), ""), **fetch_kwargs)
-                )
+                since = newest.get((repo.lower(), kind), "")
+                new = list(fetch(repo, kind, since=since, **fetch_kwargs))
             except RuntimeError as e:
                 if on_error is not None:
                     on_error(repo, e)
                 failed[repo] = str(e)
-                continue
+                if any(mark in str(e) for mark in _RATE_LIMIT):
+                    stopped = str(e)
+                elif _NOT_FOUND in str(e):
+                    gone += _drop_repo(store, repo)
+                else:
+                    continue
+                break
+            if new and new[0]["repo"] != repo:  # renamed, transferred or re-cased
+                gone += _drop_repo(store, repo)
+                if is_excluded(new[0]["repo"], excluded):
+                    break
             # Oldest first: an interrupted write leaves no gap behind the newest one.
             for rec in sorted(new, key=lambda r: r["updated_at"]):
                 store[thread_key(rec["id"])] = rec
             fetched += len(new)
-    return {"repos": done, "fetched": fetched, "purged": len(purged), "failed": failed}
+    return {
+        "repos": done,
+        "fetched": fetched,
+        "purged": gone,
+        "failed": failed,
+        "stopped": stopped,
+    }
 
 
 def title_and_body(rec: Mapping[str, Any]) -> str:
@@ -214,9 +271,9 @@ def thread_records(
     of ``"issue"``, ``"pr"``, ``"discussion"``.
     """
     s = _settings()
+    kinds = _checked(kinds, state)
     store = thread_store() if store is None else store
     excluded = _excluded(s)
-    kinds = set(CONNECTIONS if kinds is None else kinds)
     return [
         {
             "id": rec["id"],
@@ -224,7 +281,7 @@ def thread_records(
             **{k: rec.get(k) for k in THREAD_KEYS},
             "description": rec.get("title") or "",
         }
-        for rec in store.values()
+        for _, rec in _readable(store)
         if rec["kind"] in kinds
         and (state is None or rec["state"] == state)
         and not is_excluded(rec["repo"], excluded)
@@ -245,26 +302,38 @@ def search_threads(
     """The cached threads that best match ``query``, each with its ``score``. Offline."""
     from .search import ir_rank, rankers
 
+    wanted = _checked(kinds, state)
     store = thread_store() if store is None else store
     if not len(store):
         raise LookupError(
             "The thread cache is empty; fill it with `ghir refresh-threads`."
         )
-    docs = {
-        r["id"]: r
-        for r in thread_records(store, extract=extract, state=state, kinds=kinds)
-    }
+    docs = {r["id"]: r for r in thread_records(store, extract=extract)}
+
+    def keep(doc: Mapping) -> bool:
+        return doc["kind"] in wanted and (state is None or doc["state"] == state)
+
     ranker = rankers[rank] if isinstance(rank, str) else rank
     if ranker is ir_rank:
-        # a filtered search must not rebuild (and shrink) the corpus of all threads
-        tag = "_".join([state or "", *sorted(kinds or ())]).strip("_")
-        name = f"{DFLT_THREAD_CORPUS}__{tag}" if tag else DFLT_THREAD_CORPUS
+        # One index of every thread, filtered at query time: a per-filter index
+        # would keep the text of repositories excluded later.
+        name = DFLT_THREAD_CORPUS
+        if extract is not title_and_body:
+            name = f"{name}__{getattr(extract, '__name__', 'fn')}"
         rank_kw.setdefault("corpus_name", name)
         rank_kw.setdefault("metadata_keys", THREAD_KEYS)
+        narrowed = {"kind": {"$in": list(wanted)}} if kinds is not None else {}
+        if state is not None:
+            narrowed["state"] = state
+        if narrowed:
+            rank_kw.setdefault("filter", narrowed)
+        candidates = docs
+    else:
+        candidates = {i: d for i, d in docs.items() if keep(d)}
     return [
         {**docs[i], "score": score}
-        for i, score in ranker(query, docs, k=k, **rank_kw)
-        if i in docs
+        for i, score in ranker(query, candidates, k=k, **rank_kw)
+        if i in docs and keep(docs[i])
     ]
 
 

@@ -51,6 +51,8 @@ DFLT_SETTINGS: Mapping[str, Any] = {
     # so a repo ir must not index is not indexed through GitHub either.
     "local_exclude": None,
     "cache_dir": str(DFLT_CACHE_DIR),
+    # Where issue / PR / discussion records are cached (see ghir.threads).
+    "threads_dir": str(DFLT_CACHE_DIR.parent / "threads"),
     "corpus_name": DFLT_CORPUS_NAME,
 }
 

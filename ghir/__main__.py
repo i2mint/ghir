@@ -81,11 +81,17 @@ def main(argv=None):
         if not a.no_register:
             register_thread_corpus()
         print(json.dumps(counts))
-        return 0
+        if not counts["repos"]:
+            print("No cached repos; run `ghir refresh` first.", file=sys.stderr)
+        return 1 if counts["failed"] or not counts["repos"] else 0
     if a.cmd == "search-threads":
-        hits = search_threads(
-            a.query, k=a.k, rank=a.rank, state=a.state, kinds=a.kind
-        )
+        try:
+            hits = search_threads(
+                a.query, k=a.k, rank=a.rank, state=a.state, kinds=a.kind
+            )
+        except LookupError as e:
+            print(e, file=sys.stderr)
+            return 1
         if a.json:
             print(json.dumps(hits, indent=2))
         else:

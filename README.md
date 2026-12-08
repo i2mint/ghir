@@ -44,7 +44,7 @@ ghir refresh-threads                      # threads of every cached repo
 ghir search-threads "uploads fail on windows" --state open
 ```
 
-The first refresh takes the 200 most recently updated threads of each kind per repository; later ones take what changed. Excluded repositories are neither fetched nor shown. The cache is registered as the ir corpus `gh_threads`. Records hold the title, labels and the start of the body, not the comments.
+The first refresh takes the 200 most recently updated threads of each kind per repository; later ones take what changed. Excluded repositories are neither fetched nor shown. The cache is registered as the ir corpus `gh_threads`. Records hold the title, labels and the start of the body, not the comments. A rate limit stops a refresh (run it again later); a single deleted or transferred thread stays cached. `--state closed` does not include merged pull requests. The cache folder is the `threads_dir` setting.
 
 ## Settings
 
