@@ -37,6 +37,15 @@ for hit in ghir.search("audio tagging", rank="grep", include_forks=False):
     print(hit.id, hit.local_path or hit.url)
 ```
 
+## Issues, pull requests and discussions
+
+```bash
+ghir refresh-threads                      # threads of every cached repo
+ghir search-threads "uploads fail on windows" --state open
+```
+
+The first refresh takes the 200 most recently updated threads of each kind per repository; later ones take what changed. Excluded repositories are neither fetched nor shown. The cache is registered as the ir corpus `gh_threads`. Records hold the title, labels and the start of the body, not the comments. A rate limit stops a refresh (run it again later); a single deleted or transferred thread stays cached. `--state closed` does not include merged pull requests. The cache folder is the `threads_dir` setting.
+
 ## Settings
 
 Machine-specific choices go in `~/.config/ghir/config.json` (or `$GHIR_CONFIG`):

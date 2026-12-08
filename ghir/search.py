@@ -112,6 +112,7 @@ def ir_rank(
     mode: str = DFLT_IR_MODE,
     embedder: Any = "default",
     ir_store: Any = None,
+    metadata_keys: Iterable[str] = RECORD_KEYS,
     **search_kw,
 ) -> list[tuple[str, float]]:
     """Rank with ``ir``: build (incrementally) then ``ir.search``.
@@ -125,7 +126,7 @@ def ir_rank(
     source = ir.CorpusSource.from_records(
         name=corpus_name,
         fetcher=lambda: list(docs.values()),
-        metadata_keys=RECORD_KEYS,
+        metadata_keys=tuple(metadata_keys),
         embedder=embedder,
     )
     corpus = ir.build(source, store=ir_store)

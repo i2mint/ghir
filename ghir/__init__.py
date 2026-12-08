@@ -10,6 +10,8 @@ Four seams, each a keyword argument with a working default:
 - **cache** (``store=``): a ``MutableMapping``; :func:`refresh` merges into it,
   :func:`search` only reads it (offline).
 
+Issues, pull requests and discussions are a second corpus (:mod:`ghir.threads`).
+
 >>> import ghir  # doctest: +SKIP
 >>> ghir.refresh()  # doctest: +SKIP
 >>> for hit in ghir.search("flashcards spaced repetition"):  # doctest: +SKIP
@@ -36,6 +38,12 @@ _LAZY = {
     "records": "search",
     "register_corpus": "search",
     "search": "search",
+    "fetch_threads": "threads",
+    "refresh_threads": "threads",
+    "register_thread_corpus": "threads",
+    "search_threads": "threads",
+    "thread_records": "threads",
+    "thread_store": "threads",
 }
 
 __all__ = sorted(_LAZY)
