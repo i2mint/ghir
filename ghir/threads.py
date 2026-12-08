@@ -43,7 +43,9 @@ DFLT_THREAD_CORPUS = "gh_threads"
 #: Record fields an ir result can filter on or show.
 THREAD_KEYS = ("owner", "repo", "kind", "state", "url", "description", "updated_at")
 
-_FIELDS = "number title url body createdAt updatedAt labels(first: 20) { nodes { name } }"
+_FIELDS = (
+    "number title url body createdAt updatedAt labels(first: 20) { nodes { name } }"
+)
 _STATE_FIELDS = {"issue": "state", "pr": "state", "discussion": "closed"}
 STATES = ("open", "closed", "merged")
 #: In an error message: the whole run should stop, or the repository is gone.
